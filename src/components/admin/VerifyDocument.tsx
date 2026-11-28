@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -95,6 +95,12 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
   // A different document (or closing the dialog) starts from the normal footer again.
   useEffect(() => { setDeclining(false); }, [item?.id]);
 
+  // The decline form sits below the audit trail; bring it into view when it opens.
+  const declineRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (declining) declineRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [declining]);
+
   const { data: history = [], isLoading: historyLoading } = useQuery<AuditEntry[]>({
     queryKey: ['audit', item?.id],
     queryFn: () =>
@@ -133,7 +139,7 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
     <Dialog open={!!item} onOpenChange={open => { if (!open) onClose(); }}>
       <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col gap-0 p-0">
         {/* Header */}
-        <DialogHeader className="px-6 pt-6 pb-4 border-b">
+        <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b">
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
               <DialogTitle className="text-base font-semibold leading-snug line-clamp-2">
@@ -166,8 +172,11 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
           )}
         </DialogHeader>
 
+        {/* Scrollable body: audit trail + decision / decline form. Header and
+            action footer stay put; the body scrolls when the dialog is full. */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {/* Audit History */}
-        <div className="flex-1 overflow-hidden px-6 py-4">
+        <div className="px-6 py-4">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 flex items-center gap-1.5">
             <FileText className="h-3.5 w-3.5" /> Audit Trail
           </p>
@@ -212,7 +221,7 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
         <Separator />
 
         {declining ? (
-          <div className="px-6 py-4">
+          <div ref={declineRef} className="scroll-mt-2 px-6 py-4">
             <DeclineReasonsForm
               submitting={submitting}
               initialComment={comment}
@@ -220,8 +229,8 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
               onConfirm={(reasons, declineComment) => handleAction('DRAFT', declineComment, reasons)}
             />
           </div>
-        ) : (<>
-        {/* Decision area */}
+        ) : (
+        /* Decision area */
         <div className="px-6 py-4 space-y-3">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
             Decision Comment
@@ -234,8 +243,11 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
             className="resize-none text-sm"
           />
         </div>
+        )}
+        </div>
 
-        <DialogFooter className="px-6 pb-6 flex-col gap-3 sm:flex-row sm:justify-between">
+        {!declining && (
+        <DialogFooter className="shrink-0 border-t px-6 py-4 flex-col gap-3 sm:flex-row sm:justify-between">
           {/* Left: Cancel + Delete */}
           <div className="flex items-center gap-2">
             <Button variant="ghost" onClick={onClose} disabled={submitting}>
@@ -315,7 +327,7 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
             )}
           </div>
         </DialogFooter>
-        </>)}
+        )}
       </DialogContent>
     </Dialog>
   );
