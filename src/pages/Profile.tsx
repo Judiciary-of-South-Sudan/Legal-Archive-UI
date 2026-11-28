@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -24,7 +25,8 @@ const formatDate = (iso: string) =>
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { user: authUser } = useAuth();
+  const { user: authUser, logout } = useAuth();
+  const navigate = useNavigate();
   const { toast } = useToast();
 
   const [profile, setProfile] = useState<UserType | null>(null);
@@ -72,15 +74,19 @@ export default function Profile() {
       toast({ title: t('profile.pwd_mismatch'), variant: 'destructive' });
       return;
     }
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       toast({ title: t('profile.pwd_too_short'), variant: 'destructive' });
       return;
     }
     setSavingPassword(true);
     try {
-      await authService.changePassword({ oldPassword, newPassword });
+      await authService.changePassword({ currentPassword: oldPassword, newPassword });
       setOldPassword(''); setNewPassword(''); setConfirmPassword('');
       toast({ title: t('profile.pwd_changed'), description: t('profile.pwd_changed_desc') });
+      // The API revokes every token issued before the change, so end this session
+      // cleanly instead of letting the next request fail with a 401.
+      await logout();
+      navigate('/login', { replace: true });
     } catch {
       toast({ title: t('profile.pwd_failed'), description: t('profile.pwd_failed_desc'), variant: 'destructive' });
     } finally {

@@ -1,5 +1,6 @@
 import apiClient from '@/lib/apiClient';
 import {
+  PaginationParams,
   ApiResponse,
   PaginatedResponse,
   Judgment,

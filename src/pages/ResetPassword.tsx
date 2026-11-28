@@ -36,7 +36,7 @@ const ResetPassword: React.FC = () => {
     }
     setIsLoading(true);
     try {
-      await apiClient.post('/auth/reset-password', { token, password });
+      await apiClient.post('/auth/reset-password', { token, newPassword: password });
       setDone(true);
       toast.success(t('reset_password.success_toast'));
       setTimeout(() => navigate('/login'), 2500);

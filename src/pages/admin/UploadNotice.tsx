@@ -12,6 +12,7 @@ import { Loader2, Upload, FileWarning } from 'lucide-react';
 import { useCreateNotice } from '@/hooks/useNotices';
 import { CitationSearch } from '@/components/CitationSearch';
 import { toast } from 'sonner';
+import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import { noticeService } from '@/services/noticeService';
 import { CreateLegalNoticeRequest, LegalNotice } from '@/types/api';
 import { useTranslation } from 'react-i18next';
@@ -59,6 +60,7 @@ const AdminUploadNotice: React.FC = () => {
   };
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
+    if (!checkRequired([['Title', formData.title], ['Issuing authority', formData.issuingAuthority]])) return;
     setIsUploading(true);
 
     try {
@@ -87,15 +89,15 @@ const AdminUploadNotice: React.FC = () => {
 
       const created = await createMutation.mutateAsync(payload) as LegalNotice;
 
-      if (pdfFile && (created?.id || created?.frbrUri)) {
-        const uploadKey = created.id ?? created.frbrUri;
-        await noticeService.uploadNoticePdf(uploadKey, pdfFile);
-        toast.success('Legal notice and PDF uploaded successfully');
-      } else {
-        toast.success('Legal notice created successfully');
-      }
-
-      navigate('/admin/dashboard');
+      const next = await finishDocumentSave({
+        id: created.id,
+        collection: 'notices',
+        editPath: `/admin/edit-notice/${created.id}`,
+        doneTo: '/admin/dashboard',
+        status,
+        uploadPdf: pdfFile ? () => noticeService.uploadNoticePdf(created.id, pdfFile) : undefined,
+      });
+      navigate(next);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       toast.error(error?.response?.data?.message || 'Failed to upload legal notice');

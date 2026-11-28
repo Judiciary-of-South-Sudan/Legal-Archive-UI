@@ -62,12 +62,14 @@ export interface CurrentUser {
 }
 
 export interface ChangePasswordRequest {
-  oldPassword: string;
+  currentPassword: string;
   newPassword: string;
 }
 
 // Law Types
 export interface Law {
+  htmlUrl?: string;
+  sections?: number;
   id: string;
   frbrUri?: string;
   title: string;
@@ -111,6 +113,9 @@ export interface Law {
 }
 
 export interface CreateLawRequest {
+  frbrUri?: string;
+  htmlUrl?: string;
+  sections?: number;
   title: string;
   type: string;
   year: number;
@@ -212,6 +217,7 @@ export interface LawStats {
 
 // Judgment Types
 export interface Judgment {
+  htmlUrl?: string;
   id: string;
   frbrUri?: string;
   caseNumber?: string;
@@ -248,6 +254,8 @@ export interface Judgment {
 }
 
 export interface CreateJudgmentRequest {
+  frbrUri?: string;
+  htmlUrl?: string;
   caseNumber?: string;
   caseName: string;
   courtName: string;
@@ -277,6 +285,7 @@ export interface CreateJudgmentRequest {
 
 // Legal Notice Types
 export interface LegalNotice {
+  htmlUrl?: string;
   id: string;
   frbrUri?: string;
   noticeNumber?: string;
@@ -314,6 +323,8 @@ export interface LegalNotice {
 }
 
 export interface CreateLegalNoticeRequest {
+  frbrUri?: string;
+  htmlUrl?: string;
   noticeNumber?: string;
   title: string;
   type: string;

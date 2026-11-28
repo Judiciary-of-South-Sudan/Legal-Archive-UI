@@ -12,6 +12,7 @@ import { Loader2, Upload, FileText } from 'lucide-react';
 import { useCreateLaw } from '@/hooks/useLaws';
 import { CitationSearch } from '@/components/CitationSearch';
 import { toast } from 'sonner';
+import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse, Law } from '@/types/api';
 import { useTranslation } from 'react-i18next';
@@ -60,6 +61,7 @@ const AdminUploadLaw: React.FC = () => {
   };
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
+    if (!checkRequired([['Title', formData.title], ['Year', formData.year]])) return;
     setIsUploading(true);
 
     try {
@@ -78,19 +80,21 @@ const AdminUploadLaw: React.FC = () => {
 
       const createdLaw = await createLawMutation.mutateAsync(lawData);
 
-      if (pdfFile && (createdLaw.id || createdLaw.frbrUri)) {
-        const fd = new FormData();
-        fd.append('file', pdfFile);
-        const uploadKey = createdLaw.id ?? createdLaw.frbrUri;
-        await apiClient.post<ApiResponse<Law>>(`/upload/law/${uploadKey}`, fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
-        toast.success('Law and PDF uploaded successfully!');
-      } else {
-        toast.success('Law created successfully!');
-      }
-
-      navigate('/admin/dashboard');
+      const next = await finishDocumentSave({
+        id: createdLaw.id,
+        collection: 'laws',
+        editPath: `/admin/edit-law/${createdLaw.id}`,
+        doneTo: '/admin/dashboard',
+        status,
+        uploadPdf: pdfFile ? () => {
+          const fd = new FormData();
+          fd.append('file', pdfFile);
+          return apiClient.post<ApiResponse<Law>>(`/upload/law/${createdLaw.id}`, fd, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+        } : undefined,
+      });
+      navigate(next);
     } catch (error: any) {
       toast.error(error?.response?.data?.message || 'Failed to upload law');
     } finally {

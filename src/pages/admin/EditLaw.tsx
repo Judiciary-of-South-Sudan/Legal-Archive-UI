@@ -100,6 +100,13 @@ const EditLaw: React.FC = () => {
 
     try {
       const payload: CreateLawRequest = {
+        // Fields this form does not edit: send the stored values back, because the
+        // API copies every field over the record and would null the missing ones.
+        pdfUrl: law?.pdfUrl,
+        htmlUrl: law?.htmlUrl,
+        frbrUri: law?.frbrUri,
+        sections: law?.sections,
+        lastAmended: law?.lastAmended,
         title: formData.title,
         type: formData.type,
         year: Number(formData.year),

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { authService } from '@/services/authService';
 import { LoginRequest, RegisterRequest, LoginResponse } from '@/types/api';
 
@@ -12,12 +13,15 @@ interface AuthContextType {
   isAdmin: () => boolean;
   isEditor: () => boolean;
   hasRole: (role: string) => boolean;
+  /** Mirrors the API rule: admins edit anything; editors only their own DRAFTs. */
+  canEdit: (doc: { createdBy?: string; verificationStatus?: string } | null | undefined) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<LoginResponse | null>(null);
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -43,6 +47,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const login = async (credentials: LoginRequest) => {
     try {
       const userData = await authService.login(credentials);
+      // Drop anything cached for the previous user (bookmarks, drafts, admin lists).
+      queryClient.clear();
       setUser(userData);
     } catch (error) {
       console.error('Login error:', error);
@@ -62,9 +68,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const logout = async () => {
     try {
       await authService.logout();
-      setUser(null);
     } catch (error) {
       console.error('Logout error:', error);
+    } finally {
+      // Private data must not survive into the next session on a shared device.
+      queryClient.clear();
       setUser(null);
     }
   };
@@ -81,6 +89,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return authService.hasRole(role);
   };
 
+  const canEdit = (doc: { createdBy?: string; verificationStatus?: string } | null | undefined) => {
+    if (!doc || !user) return false;
+    if (isAdmin()) return true;
+    return isEditor()
+      && doc.createdBy === user.username
+      && (!doc.verificationStatus || doc.verificationStatus === 'DRAFT');
+  };
+
   const value = {
     user,
     isAuthenticated: !!user,
@@ -91,6 +107,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     isAdmin,
     isEditor,
     hasRole,
+    canEdit,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -95,6 +95,12 @@ const EditNotice: React.FC = () => {
 
     try {
       const payload: CreateLegalNoticeRequest = {
+        // Fields this form does not edit: send the stored values back, because the
+        // API copies every field over the record and would null the missing ones.
+        pdfUrl: notice?.pdfUrl,
+        htmlUrl: notice?.htmlUrl,
+        frbrUri: notice?.frbrUri,
+        fullText: notice?.fullText,
         noticeNumber: formData.noticeNumber || undefined,
         title: formData.title,
         type: formData.type,

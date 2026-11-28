@@ -32,7 +32,7 @@ const DecreeDetail: React.FC = () => {
   const { data: decree, isLoading, error } = useGetDecreeById(id || '');
   const { mutate: incrementView } = useIncrementDecreeView();
   const { mutate: trackDownload } = useIncrementDecreeDownload();
-  const { isAdmin, isEditor, isAuthenticated } = useAuth();
+  const { isAdmin, isEditor, isAuthenticated, canEdit } = useAuth();
   const countedViewForId = useRef<string | null>(null);
   const [citationCopied, setCitationCopied] = useState(false);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
@@ -218,7 +218,7 @@ const DecreeDetail: React.FC = () => {
                 {t('common.submit_for_review', { defaultValue: 'Submit for Review' })}
               </Button>
             )}
-            {(isAdmin() || isEditor()) && (
+            {canEdit(decree) && (
               <Link to={`/admin/edit-decree/${id}`}>
                 <Button variant="outline" size="sm" className="h-11 sm:h-9">
                   <Pencil className="h-4 w-4 me-1.5" /> {t('common.edit')}
