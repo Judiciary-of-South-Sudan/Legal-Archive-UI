@@ -29,6 +29,7 @@ const JudicialOpinions = React.lazy(() => import('./pages/JudicialOpinions'));
 const SearchPage       = React.lazy(() => import('./pages/Search'));
 const Library          = React.lazy(() => import('./pages/Library'));
 const Profile          = React.lazy(() => import('./pages/Profile'));
+const Notifications    = React.lazy(() => import('./pages/Notifications'));
 const LegalResources   = React.lazy(() => import('./pages/LegalResources'));
 const SupremeCourt     = React.lazy(() => import('./pages/judgments/SupremeCourt'));
 const CourtOfAppeal    = React.lazy(() => import('./pages/judgments/CourtOfAppeal'));
@@ -127,6 +128,9 @@ const App = () => (
                 } />
                 <Route path="/profile" element={
                   <ProtectedRoute><Profile /></ProtectedRoute>
+                } />
+                <Route path="/notifications" element={
+                  <ProtectedRoute><Notifications /></ProtectedRoute>
                 } />
 
                 {/* Judgment routes */}

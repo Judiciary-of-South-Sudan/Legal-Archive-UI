@@ -782,6 +782,7 @@
       "reason_required": "Select at least one reason.",
       "comment_required": "Add a comment explaining “Other”.",
       "comment_too_long": "Keep the comment to 1000 characters or fewer."
-    }
+    },
+    "retry": "Try again"
   }
 }

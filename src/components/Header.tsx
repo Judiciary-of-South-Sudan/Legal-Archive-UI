@@ -23,6 +23,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useBandwidth } from "@/contexts/BandwidthContext";
 import { useTranslation } from "react-i18next";
 import { SearchSuggestField } from "@/components/SearchSuggestField";
+import NotificationBell from "@/components/NotificationBell";
 import apiClient from "@/lib/apiClient";
 import {
   DropdownMenu,
@@ -158,6 +159,7 @@ const Header = () => {
             <Button variant="ghost" size="sm" onClick={toggleBandwidth} aria-label="Toggle bandwidth mode" title={lowBandwidth ? 'Low bandwidth mode on' : 'Low bandwidth mode off'}>
               {lowBandwidth ? <WifiOff className="h-4 w-4 text-amber-500" /> : <Wifi className="h-4 w-4" />}
             </Button>
+            {isAuthenticated && (isEditor() || isAdmin()) && <NotificationBell variant="desktop" />}
 
             {isAuthenticated ? (
               <DropdownMenu>
@@ -224,6 +226,7 @@ const Header = () => {
                 <Link to="/login">{t("header.login")}</Link>
               </Button>
             )}
+            {isAuthenticated && (isEditor() || isAdmin()) && <NotificationBell variant="mobile" />}
             <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen((open) => !open)} aria-label="Toggle menu">
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
