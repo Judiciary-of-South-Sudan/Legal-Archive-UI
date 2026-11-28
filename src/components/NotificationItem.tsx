@@ -85,7 +85,8 @@ const NotificationItem: React.FC<Props> = ({ n, compact = false, onNavigate }) =
             <ReasonChips reasons={n.reasons} />
             {n.comment && (
               <span className={cn('block text-sm text-foreground/90 wrap-break-word', compact && 'line-clamp-2')}>
-                <span className="sr-only">{t('notifications.reviewer_comment')}: </span>“{n.comment}”
+                <span className="sr-only">{t('notifications.reviewer_comment')}: </span>
+                <bdi dir="auto">“{n.comment}”</bdi>
               </span>
             )}
             {!compact && <span className="block text-xs text-muted-foreground">{t('notifications.what_to_do')}</span>}

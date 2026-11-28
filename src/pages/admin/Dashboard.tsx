@@ -867,7 +867,7 @@ const AdminDashboard: React.FC = () => {
                                 </p>
                                 <ReasonChips reasons={item.lastReview.reasons} />
                                 {item.lastReview.comment && (
-                                  <p className="text-xs text-foreground/90 line-clamp-3 wrap-break-word">“{item.lastReview.comment}”</p>
+                                  <p dir="auto" className="text-xs text-foreground/90 line-clamp-3 wrap-break-word">“{item.lastReview.comment}”</p>
                                 )}
                               </div>
                             )}
