@@ -22,7 +22,8 @@
     "admin_dashboard": "لوحة الإدارة",
     "dashboard": "لوحة التحكم",
     "ticker_latest": "الأحدث",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "logged_out": "تم تسجيل خروجك"
   },
   "hero": {
     "title": "تقارير قانون جنوب السودان",
