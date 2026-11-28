@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -13,6 +13,8 @@ import {
 import apiClient from '@/lib/apiClient';
 import { CompletenessBadge, MissingFieldsNote, COMPLETENESS_HELP } from '@/components/admin/MetadataCompleteness';
 import { useAuth } from '@/contexts/AuthContext';
+import DeclineReasonsForm from '@/components/admin/DeclineReasonsForm';
+import type { DeclineReason } from '@/lib/notifications';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -45,7 +47,13 @@ interface AuditEntry {
 interface Props {
   item: ReviewItem | null;
   onClose: () => void;
-  onAction: (item: ReviewItem, newStatus: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT', comment: string) => Promise<void>;
+  /** Rejects when the API refuses the change; the dialog then stays open. */
+  onAction: (
+    item: ReviewItem,
+    newStatus: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT',
+    comment: string,
+    reasons?: DeclineReason[],
+  ) => Promise<void>;
   /** Called when the user clicks Delete — parent owns the confirm dialog */
   onDeleteRequest?: (item: ReviewItem) => void;
 }
@@ -82,6 +90,10 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
   const { isAdmin } = useAuth();
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [declining, setDeclining] = useState(false);
+
+  // A different document (or closing the dialog) starts from the normal footer again.
+  useEffect(() => { setDeclining(false); }, [item?.id]);
 
   const { data: history = [], isLoading: historyLoading } = useQuery<AuditEntry[]>({
     queryKey: ['audit', item?.id],
@@ -94,12 +106,19 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
 
   const statusCfg = STATUS_CFG[item.verificationStatus] ?? STATUS_CFG.DRAFT;
 
-  const handleAction = async (newStatus: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT') => {
+  const handleAction = async (
+    newStatus: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT',
+    actionComment: string = comment,
+    reasons?: DeclineReason[],
+  ) => {
     setSubmitting(true);
     try {
-      await onAction(item, newStatus, comment);
+      await onAction(item, newStatus, actionComment, reasons);
       setComment('');
+      setDeclining(false);
       onClose();
+    } catch {
+      // The parent already showed why; keep the dialog open so the reviewer can fix it.
     } finally {
       setSubmitting(false);
     }
@@ -192,6 +211,16 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
 
         <Separator />
 
+        {declining ? (
+          <div className="px-6 py-4">
+            <DeclineReasonsForm
+              submitting={submitting}
+              initialComment={comment}
+              onCancel={() => setDeclining(false)}
+              onConfirm={(reasons, declineComment) => handleAction('DRAFT', declineComment, reasons)}
+            />
+          </div>
+        ) : (<>
         {/* Decision area */}
         <div className="px-6 py-4 space-y-3">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
@@ -255,11 +284,11 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
               <Button
                 variant="outline"
                 disabled={submitting}
-                onClick={() => handleAction('DRAFT')}
+                onClick={() => setDeclining(true)}
                 className="text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-950/40"
               >
                 <XCircle className="h-3.5 w-3.5 me-1.5" />
-                {submitting ? 'Declining…' : 'Decline'}
+                Decline…
               </Button>
             )}
             {isUnderReview && (
@@ -286,6 +315,7 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
             )}
           </div>
         </DialogFooter>
+        </>)}
       </DialogContent>
     </Dialog>
   );

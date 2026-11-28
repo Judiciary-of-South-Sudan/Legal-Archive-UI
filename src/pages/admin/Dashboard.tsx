@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { refreshAfterDocumentChange } from '@/lib/queryClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import VerifyDocument from '@/components/admin/VerifyDocument';
+import type { DeclineReason, LastReview } from '@/lib/notifications';
+import { ReasonChips } from '@/components/NotificationItem';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -81,6 +84,8 @@ interface DraftItem {
   updatedAt: string;
   completeness: number;
   missingFields?: string[];
+  /** Latest reviewer decline; absent if the draft was never returned. */
+  lastReview?: LastReview | null;
 }
 
 interface EditorStats {
@@ -174,6 +179,7 @@ function MetricCard({ icon, label, value, sub }: { icon: React.ReactNode; label:
 
 const AdminDashboard: React.FC = () => {
   const { isAdmin } = useAuth();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [reviewLoading, setReviewLoading] = useState<Record<string, boolean>>({});
   const [verifyItem, setVerifyItem]   = useState<ReviewItem | null>(null);
@@ -248,13 +254,20 @@ const AdminDashboard: React.FC = () => {
 
   const loading = isAdmin() && (statsLoading || reviewQueueLoading);
 
-  const handleReviewAction = async (item: ReviewItem, action: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT', comment = '') => {
+  const handleReviewAction = async (
+    item: ReviewItem,
+    action: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT',
+    comment = '',
+    reasons?: DeclineReason[],
+  ) => {
     setReviewLoading(prev => ({ ...prev, [item.id]: true }));
     try {
       await apiClient.put(`/admin/${item.collection}/${item.id}/status`, {
         verificationStatus: action,
         comment: comment || undefined,
+        reasons: reasons && reasons.length > 0 ? reasons : undefined,
       });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
       // Counts, queues, public lists and search all change: refetch real numbers
       // from the API instead of patching cached counts (they may already be stale).
       refreshAfterDocumentChange();
@@ -271,8 +284,10 @@ const AdminDashboard: React.FC = () => {
         : action === 'UNDER_REVIEW' ? `"${item.title}" submitted for review`
         : `"${item.title}" returned to draft`;
       toast.success(toastMsg);
-    } catch {
-      toast.error('Action failed');
+    } catch (err) {
+      const apiMessage = (err as { response?: { status?: number; data?: { message?: string } } })?.response;
+      toast.error(apiMessage?.status === 400 && apiMessage.data?.message ? apiMessage.data.message : 'Action failed');
+      throw err; // lets the review dialog stay open
     } finally {
       setReviewLoading(prev => ({ ...prev, [item.id]: false }));
     }
@@ -844,6 +859,18 @@ const AdminDashboard: React.FC = () => {
                               <CompletenessBadge value={item.completeness} />
                             </div>
                             <MissingFieldsNote fields={item.missingFields} className="mt-1" />
+                            {item.lastReview && (
+                              <div className="mt-2 space-y-1.5 rounded-md border border-red-200 bg-red-50/70 p-2.5 dark:border-red-900/60 dark:bg-red-950/30">
+                                <p className="flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-300">
+                                  <XCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                                  {t('notifications.returned_banner')}
+                                </p>
+                                <ReasonChips reasons={item.lastReview.reasons} />
+                                {item.lastReview.comment && (
+                                  <p dir="auto" className="text-xs text-foreground/90 line-clamp-3 wrap-break-word">“{item.lastReview.comment}”</p>
+                                )}
+                              </div>
+                            )}
                           </div>
 
                           {/* Actions */}
