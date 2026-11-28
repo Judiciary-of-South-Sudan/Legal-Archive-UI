@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { refreshAfterDocumentChange } from '@/lib/queryClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import VerifyDocument from '@/components/admin/VerifyDocument';
+import type { DeclineReason } from '@/lib/notifications';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
@@ -248,13 +249,20 @@ const AdminDashboard: React.FC = () => {
 
   const loading = isAdmin() && (statsLoading || reviewQueueLoading);
 
-  const handleReviewAction = async (item: ReviewItem, action: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT', comment = '') => {
+  const handleReviewAction = async (
+    item: ReviewItem,
+    action: 'PUBLISHED' | 'UNDER_REVIEW' | 'DRAFT',
+    comment = '',
+    reasons?: DeclineReason[],
+  ) => {
     setReviewLoading(prev => ({ ...prev, [item.id]: true }));
     try {
       await apiClient.put(`/admin/${item.collection}/${item.id}/status`, {
         verificationStatus: action,
         comment: comment || undefined,
+        reasons: reasons && reasons.length > 0 ? reasons : undefined,
       });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
       // Counts, queues, public lists and search all change: refetch real numbers
       // from the API instead of patching cached counts (they may already be stale).
       refreshAfterDocumentChange();
@@ -271,8 +279,10 @@ const AdminDashboard: React.FC = () => {
         : action === 'UNDER_REVIEW' ? `"${item.title}" submitted for review`
         : `"${item.title}" returned to draft`;
       toast.success(toastMsg);
-    } catch {
-      toast.error('Action failed');
+    } catch (err) {
+      const apiMessage = (err as { response?: { status?: number; data?: { message?: string } } })?.response;
+      toast.error(apiMessage?.status === 400 && apiMessage.data?.message ? apiMessage.data.message : 'Action failed');
+      throw err; // lets the review dialog stay open
     } finally {
       setReviewLoading(prev => ({ ...prev, [item.id]: false }));
     }
