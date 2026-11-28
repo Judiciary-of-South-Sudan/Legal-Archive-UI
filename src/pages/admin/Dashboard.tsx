@@ -187,6 +187,12 @@ function MetricCard({ icon, label, value, sub }: { icon: React.ReactNode; label:
 const AdminDashboard: React.FC = () => {
   const { isAdmin } = useAuth();
   const queryClient = useQueryClient();
+  const invalidatePublic = (collection: string) => {
+    // Query keys are rooted at the collection name (lawKeys.all = ['laws'], ...).
+    queryClient.invalidateQueries({ queryKey: [collection] });
+    queryClient.invalidateQueries({ queryKey: ['search'] });
+    queryClient.invalidateQueries({ queryKey: ['feed'] });
+  };
   const [reviewLoading, setReviewLoading] = useState<Record<string, boolean>>({});
   const [verifyItem, setVerifyItem]   = useState<ReviewItem | null>(null);
   const [auditFilter, setAuditFilter] = useState<string>('ALL');
@@ -266,6 +272,8 @@ const AdminDashboard: React.FC = () => {
         verificationStatus: action,
         comment: comment || undefined,
       });
+      // Public lists, search and recent pages must reflect the new status now, not in 5 minutes.
+      invalidatePublic(item.collection);
       if (action === 'UNDER_REVIEW') {
         queryClient.setQueryData<ReviewItem[]>(['admin', 'reviewQueue'], prev =>
           (prev ?? []).map(r => r.id === item.id ? { ...r, verificationStatus: 'UNDER_REVIEW' } : r)
@@ -319,6 +327,7 @@ const AdminDashboard: React.FC = () => {
     try {
       const path = COLLECTION_API_PATH[deleteTarget.collection];
       await apiClient.delete(`/${path}/${deleteTarget.id}`);
+      invalidatePublic(deleteTarget.collection);
       queryClient.setQueryData<ReviewItem[]>(['admin', 'reviewQueue'], prev =>
         (prev ?? []).filter(r => r.id !== deleteTarget.id)
       );

@@ -26,7 +26,7 @@ const JudgmentDetail: React.FC = () => {
   const { data: judgment, isLoading, error } = useGetJudgmentById(id || '');
   const { mutate: incrementView } = useIncrementJudgmentView();
   const { mutate: trackDownload } = useIncrementJudgmentDownload();
-  const { isAdmin, isEditor, isAuthenticated } = useAuth();
+  const { isAdmin, isEditor, isAuthenticated, canEdit } = useAuth();
   const countedViewForId = useRef<string | null>(null);
   const [citationCopied, setCitationCopied] = useState(false);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
@@ -252,7 +252,7 @@ const JudgmentDetail: React.FC = () => {
                 {t('common.submit_for_review', { defaultValue: 'Submit for Review' })}
               </Button>
             )}
-            {(isAdmin() || isEditor()) && (
+            {canEdit(judgment) && (
               <Link to={`/admin/edit-judgment/${id}`}>
                 <Button variant="outline" size="sm" className="h-11 sm:h-9">
                   <Pencil className="h-4 w-4 me-1.5" /> {t('common.edit')}

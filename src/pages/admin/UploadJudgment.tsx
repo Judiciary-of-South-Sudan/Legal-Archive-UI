@@ -12,6 +12,7 @@ import { Loader2, Upload, Gavel } from 'lucide-react';
 import { useCreateJudgment } from '@/hooks/useJudgments';
 import { CitationSearch } from '@/components/CitationSearch';
 import { toast } from 'sonner';
+import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse, CreateJudgmentRequest, Judgment } from '@/types/api';
 import { useTranslation } from 'react-i18next';
@@ -59,6 +60,7 @@ const AdminUploadJudgment: React.FC = () => {
   };
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
+    if (!checkRequired([['Case name', formData.caseName], ['Court name', formData.courtName]])) return;
     setIsUploading(true);
 
     try {
@@ -87,19 +89,21 @@ const AdminUploadJudgment: React.FC = () => {
 
       const created = await createMutation.mutateAsync(payload) as Judgment;
 
-      if (pdfFile && (created?.id || created?.frbrUri)) {
-        const fd = new FormData();
-        fd.append('file', pdfFile);
-        const uploadKey = created.id ?? created.frbrUri;
-        await apiClient.post<ApiResponse<Judgment>>(`/upload/judgment/${uploadKey}`, fd, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
-        toast.success('Judgment and PDF uploaded successfully');
-      } else {
-        toast.success('Judgment created successfully');
-      }
-
-      navigate('/admin/dashboard');
+      const next = await finishDocumentSave({
+        id: created.id,
+        collection: 'judgments',
+        editPath: `/admin/edit-judgment/${created.id}`,
+        doneTo: '/admin/dashboard',
+        status,
+        uploadPdf: pdfFile ? () => {
+          const fd = new FormData();
+          fd.append('file', pdfFile);
+          return apiClient.post<ApiResponse<Judgment>>(`/upload/judgment/${created.id}`, fd, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+        } : undefined,
+      });
+      navigate(next);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       toast.error(error?.response?.data?.message || 'Failed to upload judgment');

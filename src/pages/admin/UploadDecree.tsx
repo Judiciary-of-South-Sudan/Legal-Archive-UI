@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Loader2, Upload, FileText, Plus, X } from 'lucide-react';
 import { useCreateDecree } from '@/hooks/useDecrees';
 import { toast } from 'sonner';
+import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse } from '@/types/api';
 import { useTranslation } from 'react-i18next';
@@ -60,6 +61,7 @@ const UploadDecree: React.FC = () => {
     setPersonnel(prev => prev.map((v, i) => (i === idx ? value : v)));
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
+    if (!checkRequired([['Title', formData.title]])) return;
     setIsUploading(true);
     try {
       let pdfUrl = '';
@@ -92,7 +94,16 @@ const UploadDecree: React.FC = () => {
         verificationStatus: status,
       });
 
-      navigate(created?.id ? `/decrees/${created.id}` : '/admin/dashboard');
+      // The PDF was stored before the record was created, so only the review step remains.
+      navigate(created?.id
+        ? await finishDocumentSave({
+            id: created.id,
+            collection: 'decrees',
+            editPath: `/admin/edit-decree/${created.id}`,
+            doneTo: `/decrees/${created.id}`,
+            status,
+          })
+        : '/admin/dashboard');
     } catch {
       toast.error(t('decrees.upload_error'));
     } finally {
@@ -243,7 +254,7 @@ const UploadDecree: React.FC = () => {
                     <>Submit for Review</>
                   )}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => navigate('/admin')}>{t('common.cancel')}</Button>
+                <Button type="button" variant="outline" onClick={() => navigate('/admin/dashboard')}>{t('common.cancel')}</Button>
               </div>
             </form>
           </CardContent>

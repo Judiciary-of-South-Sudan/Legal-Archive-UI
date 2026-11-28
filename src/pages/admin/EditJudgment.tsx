@@ -98,6 +98,11 @@ const EditJudgment: React.FC = () => {
 
     try {
       const payload: CreateJudgmentRequest = {
+        // Fields this form does not edit: send the stored values back, because the
+        // API copies every field over the record and would null the missing ones.
+        pdfUrl: judgment?.pdfUrl,
+        htmlUrl: judgment?.htmlUrl,
+        frbrUri: judgment?.frbrUri,
         caseName: formData.caseName,
         caseNumber: formData.caseNumber || undefined,
         courtName: formData.courtName,

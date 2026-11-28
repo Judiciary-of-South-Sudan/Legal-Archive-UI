@@ -27,7 +27,7 @@ const Sitemap = () => {
             <ul className="list-disc list-inside">
               <li><Link to="/laws/constitution" className="text-blue-700 hover:underline">Constitution</Link></li>
               <li><Link to="/laws/acts" className="text-blue-700 hover:underline">Acts</Link></li>
-              <li><Link to="/legal-notices" className="text-blue-700 hover:underline">Legal Notices</Link></li>
+              <li><Link to="/notices" className="text-blue-700 hover:underline">Legal Notices</Link></li>
             </ul>
           </div>
           <div>
