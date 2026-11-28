@@ -739,5 +739,49 @@
     "confirm_pwd": "Confirm New Password",
     "change_pwd_btn": "Change Password",
     "member_since": "Member since"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bell_label": "Notifications",
+    "unread_count": "{{count}} unread",
+    "empty": "You're all caught up",
+    "empty_hint": "When a reviewer approves or returns one of your documents, you'll see it here.",
+    "mark_all_read": "Mark all as read",
+    "see_all": "See all notifications",
+    "edit_document": "Edit document",
+    "view_document": "View document",
+    "declined_title": "Returned for changes: {{title}}",
+    "approved_title": "Published: {{title}}",
+    "approved_body": "Your document was approved and is now public in the archive.",
+    "what_to_do": "Fix the points above, then submit the document for review again.",
+    "reviewer_comment": "Reviewer's comment",
+    "returned_banner": "Returned by reviewer",
+    "untitled": "Untitled document",
+    "load_error": "Couldn't load notifications. Check your connection and try again.",
+    "reasons": {
+      "PDF_PROBLEM": "Wrong, unreadable or corrupt PDF",
+      "METADATA_INCORRECT": "Title or metadata is incorrect",
+      "MISSING_GAZETTE": "Gazette details are missing",
+      "WRONG_TYPE": "Wrong document type or category",
+      "INCOMPLETE": "Document is incomplete (pages or sections missing)",
+      "DUPLICATE": "Already exists in the archive",
+      "OTHER": "Other"
+    },
+    "decline": {
+      "heading": "Why is this document being declined?",
+      "hint": "The uploader will see these reasons in their notifications and by email.",
+      "comment_label": "Comment for the uploader",
+      "comment_placeholder": "Say what to fix, e.g. which page or field",
+      "comment_optional": "(optional)",
+      "comment_required_label": "(required for “Other”)",
+      "confirm": "Decline and notify",
+      "confirming": "Declining…",
+      "cancel": "Back"
+    },
+    "errors": {
+      "reason_required": "Select at least one reason.",
+      "comment_required": "Add a comment explaining “Other”.",
+      "comment_too_long": "Keep the comment to 1000 characters or fewer."
+    }
   }
 }
