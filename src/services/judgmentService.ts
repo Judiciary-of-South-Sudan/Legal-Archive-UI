@@ -1,11 +1,11 @@
 import apiClient from '@/lib/apiClient';
 import {
-  PaginationParams,
   ApiResponse,
   PaginatedResponse,
   Judgment,
   CreateJudgmentRequest,
   JudgmentFilterParams,
+  PaginationParams,
   SearchParams,
   DateRangeParams
 } from '@/types/api';
@@ -70,4 +70,3 @@ export const judgmentService = {
     return response.data.data!;
   },
 };
-

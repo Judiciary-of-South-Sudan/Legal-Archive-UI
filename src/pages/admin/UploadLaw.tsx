@@ -16,6 +16,7 @@ import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse, Law } from '@/types/api';
 import { useTranslation } from 'react-i18next';
+import { getApiErrorMessage } from '@/lib/apiClient';
 
 const AdminUploadLaw: React.FC = () => {
   const { t } = useTranslation();
@@ -95,8 +96,8 @@ const AdminUploadLaw: React.FC = () => {
         } : undefined,
       });
       navigate(next);
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Failed to upload law');
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Failed to upload law'));
     } finally {
       setIsUploading(false);
     }
