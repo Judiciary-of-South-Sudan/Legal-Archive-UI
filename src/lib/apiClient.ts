@@ -18,6 +18,8 @@ export function resolveFileUrl(path: string | null | undefined): string | undefi
   return `${API_ORIGIN}${path}`;
 }
 
+const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+
 // Create axios instance
 const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -38,6 +40,12 @@ apiClient.interceptors.request.use(
     const token = localStorage.getItem('auth_token');
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    // File uploads send the whole PDF, then the API stores it in R2 and extracts its
+    // text; a 1.4 MB Act took ~40 s locally. 30 s made the UI report a failure for an
+    // upload that succeeded. Allow 5 minutes (slow mobile links) unless set per call.
+    if (config.data instanceof FormData && config.timeout === 30000) {
+      config.timeout = UPLOAD_TIMEOUT_MS;
     }
     return config;
   },

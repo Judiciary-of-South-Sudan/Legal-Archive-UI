@@ -788,5 +788,15 @@
       "comment_too_long": "Keep the comment to 1000 characters or fewer."
     },
     "retry": "Try again"
+  },
+  "pdf_viewer": {
+    "prev_page": "Previous page",
+    "next_page": "Next page",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "fit_width": "Fit to width",
+    "fullscreen": "Full screen",
+    "exit_fullscreen": "Exit full screen",
+    "load_error": "Failed to load document."
   }
 }
