@@ -36,6 +36,8 @@ interface DashboardStats {
   lawsThisYear: number; judgmentsThisYear: number; noticesThisYear: number;
   publishedLaws: number; publishedJudgments: number; publishedNotices: number;
   underReviewLaws: number; underReviewJudgments: number; underReviewNotices: number;
+  // Optional: older APIs did not send draft counts.
+  draftLaws?: number; draftJudgments?: number; draftNotices?: number;
   lawsWithoutPdf: number; judgmentsWithoutPdf: number; noticesWithoutPdf: number;
 }
 
@@ -125,12 +127,15 @@ const pct = (n: number, total: number) => total === 0 ? 0 : Math.round((n / tota
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function StatCard({
-  icon, label, total, published, underReview, thisYear, color,
+  icon, label, published, underReview, drafts, thisYear, color,
 }: {
-  icon: React.ReactNode; label: string; total: number;
-  published: number; underReview: number; thisYear: number; color: string;
+  icon: React.ReactNode; label: string;
+  published: number; underReview: number; drafts?: number; thisYear: number; color: string;
 }) {
-  const draft = total - published - underReview;
+  // The API's total* counts are published-only (public stats), so the card's total
+  // is the sum of all three states, never derived by subtraction.
+  const draft = Math.max(0, drafts ?? 0);
+  const total = published + underReview + draft;
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -419,19 +424,19 @@ const AdminDashboard: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <StatCard
                   icon={<FileText className="h-4 w-4 text-blue-600" />}
-                  label="Laws" total={stats?.totalLaws ?? 0}
+                  label="Laws" drafts={stats?.draftLaws}
                   published={stats?.publishedLaws ?? 0} underReview={stats?.underReviewLaws ?? 0}
                   thisYear={stats?.lawsThisYear ?? 0} color="bg-blue-50 dark:bg-blue-950"
                 />
                 <StatCard
                   icon={<Gavel className="h-4 w-4 text-purple-600" />}
-                  label="Judgments" total={stats?.totalJudgments ?? 0}
+                  label="Judgments" drafts={stats?.draftJudgments}
                   published={stats?.publishedJudgments ?? 0} underReview={stats?.underReviewJudgments ?? 0}
                   thisYear={stats?.judgmentsThisYear ?? 0} color="bg-purple-50 dark:bg-purple-950"
                 />
                 <StatCard
                   icon={<FileWarning className="h-4 w-4 text-amber-600" />}
-                  label="Notices" total={stats?.totalLegalNotices ?? 0}
+                  label="Notices" drafts={stats?.draftNotices}
                   published={stats?.publishedNotices ?? 0} underReview={stats?.underReviewNotices ?? 0}
                   thisYear={stats?.noticesThisYear ?? 0} color="bg-amber-50 dark:bg-amber-950"
                 />
