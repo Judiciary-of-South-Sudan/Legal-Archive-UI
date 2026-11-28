@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CompletenessBadge, MissingFieldsNote, COMPLETENESS_HELP } from '@/components/admin/MetadataCompleteness';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -66,6 +67,7 @@ interface ReviewItem {
   createdAt: string;
   updatedAt: string;
   completeness: number;
+  missingFields?: string[];
 }
 
 interface DraftItem {
@@ -78,6 +80,7 @@ interface DraftItem {
   createdAt: string;
   updatedAt: string;
   completeness: number;
+  missingFields?: string[];
 }
 
 interface EditorStats {
@@ -102,22 +105,6 @@ const TYPE_CLS: Record<string, string> = {
   Judgment: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/20 dark:text-purple-300',
   Notice:   'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300',
 };
-
-// Visual indicator of how much optional provenance/quality metadata (gazette reference,
-// source URL, summary, etc.) a document has — see DocumentQualityService on the backend.
-const CompletenessBadge = ({ value }: { value: number }) => (
-  <span className="inline-flex items-center gap-1.5" title={`${value}% of optional metadata fields populated`}>
-    <span className="h-1.5 w-12 rounded-full bg-muted overflow-hidden">
-      <span
-        className={`h-full block rounded-full ${
-          value >= 75 ? 'bg-green-500' : value >= 40 ? 'bg-amber-500' : 'bg-red-500'
-        }`}
-        style={{ width: `${value}%` }}
-      />
-    </span>
-    <span className="text-xs text-muted-foreground">{value}%</span>
-  </span>
-);
 
 const fmtDate = (iso: string) => {
   if (!iso) return '—';
@@ -638,6 +625,9 @@ const AdminDashboard: React.FC = () => {
                         ? 'No documents awaiting review'
                         : `${reviewQueue.length} document${reviewQueue.length > 1 ? 's' : ''} submitted for review — approve, decline, or delete`}
                     </CardDescription>
+                    {reviewQueue.length > 0 && (
+                      <p className="text-xs text-muted-foreground mt-1.5 max-w-prose">{COMPLETENESS_HELP}</p>
+                    )}
                   </div>
                   {reviewQueue.length > 0 && (
                     <span className="text-sm font-semibold text-amber-600 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3 py-1 rounded-full">
@@ -717,6 +707,7 @@ const AdminDashboard: React.FC = () => {
                               </span>
                               <CompletenessBadge value={item.completeness} />
                             </div>
+                            <MissingFieldsNote fields={item.missingFields} className="mt-1" />
                           </div>
 
                           {/* Actions */}
@@ -852,6 +843,7 @@ const AdminDashboard: React.FC = () => {
                               )}
                               <CompletenessBadge value={item.completeness} />
                             </div>
+                            <MissingFieldsNote fields={item.missingFields} className="mt-1" />
                           </div>
 
                           {/* Actions */}

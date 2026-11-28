@@ -11,6 +11,7 @@ import {
   CheckCircle2, XCircle, RotateCcw, Clock, User, FileText, Trash2,
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
+import { CompletenessBadge, MissingFieldsNote, COMPLETENESS_HELP } from '@/components/admin/MetadataCompleteness';
 import { useAuth } from '@/contexts/AuthContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -26,6 +27,8 @@ export interface ReviewItem {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  completeness?: number;
+  missingFields?: string[];
 }
 
 interface AuditEntry {
@@ -135,6 +138,13 @@ const VerifyDocument: React.FC<Props> = ({ item, onClose, onAction, onDeleteRequ
             <span className="flex items-center gap-1"><User className="h-3 w-3" /> {item.createdBy}</span>
             <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Uploaded {fmtDate(item.createdAt)}</span>
           </div>
+          {item.completeness !== undefined && (
+            <div className="mt-3 rounded-md border bg-muted/40 px-3 py-2 space-y-1">
+              <CompletenessBadge value={item.completeness} />
+              <MissingFieldsNote fields={item.missingFields} />
+              <p className="text-[11px] text-muted-foreground">{COMPLETENESS_HELP}</p>
+            </div>
+          )}
         </DialogHeader>
 
         {/* Audit History */}
