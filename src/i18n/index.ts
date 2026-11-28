@@ -23,10 +23,15 @@ i18n
   });
 
 // Sync dir + lang attribute with the selected language
-i18n.on('languageChanged', (lng) => {
+function applyDocumentLanguage(lng: string) {
   const isArabic = lng === 'ar';
   document.documentElement.dir = isArabic ? 'rtl' : 'ltr';
   document.documentElement.lang = lng;
-});
+}
+
+i18n.on('languageChanged', applyDocumentLanguage);
+// init() above runs synchronously (resources are bundled), so the initial
+// languageChanged fired before this listener existed — apply it now.
+applyDocumentLanguage(i18n.resolvedLanguage ?? i18n.language);
 
 export default i18n;
