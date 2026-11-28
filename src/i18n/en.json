@@ -23,7 +23,11 @@
     "dashboard": "Dashboard",
     "ticker_latest": "Latest",
     "logout": "Logout",
-    "logged_out": "You have signed out"
+    "logged_out": "You have signed out",
+    "dark_mode": "Dark mode",
+    "light_mode": "Light mode",
+    "low_bandwidth_on": "Low bandwidth: on",
+    "low_bandwidth_off": "Low bandwidth: off"
   },
   "hero": {
     "title": "South Sudan Law Reports",
