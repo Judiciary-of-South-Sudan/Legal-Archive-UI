@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import apiClient from '@/lib/apiClient';
+import { refreshAfterDocumentChange } from '@/lib/queryClient';
 
 type Collection = 'laws' | 'judgments' | 'notices' | 'decrees';
 
@@ -34,6 +35,22 @@ export function checkRequired(fields: Array<[label: string, value: unknown]>): b
  * can be attached there), otherwise `doneTo`.
  */
 export async function finishDocumentSave(opts: {
+  id: string;
+  collection: Collection;
+  editPath: string;
+  doneTo: string;
+  status: 'DRAFT' | 'UNDER_REVIEW';
+  uploadPdf?: () => Promise<unknown>;
+}): Promise<string> {
+  // The record exists whatever happens below, so cached lists are stale either way.
+  try {
+    return await runSaveSteps(opts);
+  } finally {
+    refreshAfterDocumentChange();
+  }
+}
+
+async function runSaveSteps(opts: {
   id: string;
   collection: Collection;
   editPath: string;

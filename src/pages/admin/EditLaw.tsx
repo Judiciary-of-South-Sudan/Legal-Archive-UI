@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { refreshAfterDocumentChange } from '@/lib/queryClient';
 import { useNavigate, useParams } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -143,6 +144,7 @@ const EditLaw: React.FC = () => {
         toast.success('PDF replaced');
       }
 
+      refreshAfterDocumentChange();
       navigate('/admin/dashboard');
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
