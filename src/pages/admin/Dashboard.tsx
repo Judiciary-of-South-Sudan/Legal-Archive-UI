@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { refreshAfterDocumentChange } from '@/lib/queryClient';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import VerifyDocument from '@/components/admin/VerifyDocument';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -187,12 +188,6 @@ function MetricCard({ icon, label, value, sub }: { icon: React.ReactNode; label:
 const AdminDashboard: React.FC = () => {
   const { isAdmin } = useAuth();
   const queryClient = useQueryClient();
-  const invalidatePublic = (collection: string) => {
-    // Query keys are rooted at the collection name (lawKeys.all = ['laws'], ...).
-    queryClient.invalidateQueries({ queryKey: [collection] });
-    queryClient.invalidateQueries({ queryKey: ['search'] });
-    queryClient.invalidateQueries({ queryKey: ['feed'] });
-  };
   const [reviewLoading, setReviewLoading] = useState<Record<string, boolean>>({});
   const [verifyItem, setVerifyItem]   = useState<ReviewItem | null>(null);
   const [auditFilter, setAuditFilter] = useState<string>('ALL');
@@ -255,6 +250,7 @@ const AdminDashboard: React.FC = () => {
       queryClient.setQueryData<DraftItem[]>(['editor', 'myDrafts'], prev =>
         (prev ?? []).filter(d => d.id !== item.id)
       );
+      refreshAfterDocumentChange();
       toast.success(`"${item.title}" submitted for review`);
     } catch {
       toast.error('Could not submit for review');
@@ -272,8 +268,9 @@ const AdminDashboard: React.FC = () => {
         verificationStatus: action,
         comment: comment || undefined,
       });
-      // Public lists, search and recent pages must reflect the new status now, not in 5 minutes.
-      invalidatePublic(item.collection);
+      // Counts, queues, public lists and search all change: refetch real numbers
+      // from the API instead of patching cached counts (they may already be stale).
+      refreshAfterDocumentChange();
       if (action === 'UNDER_REVIEW') {
         queryClient.setQueryData<ReviewItem[]>(['admin', 'reviewQueue'], prev =>
           (prev ?? []).map(r => r.id === item.id ? { ...r, verificationStatus: 'UNDER_REVIEW' } : r)
@@ -282,20 +279,6 @@ const AdminDashboard: React.FC = () => {
         queryClient.setQueryData<ReviewItem[]>(['admin', 'reviewQueue'], prev =>
           (prev ?? []).filter(r => r.id !== item.id)
         );
-        queryClient.setQueryData<DashboardStats>(['admin', 'stats'], prev => prev ? {
-          ...prev,
-          underReviewLaws:      item.documentType === 'Law'      ? prev.underReviewLaws - 1      : prev.underReviewLaws,
-          underReviewJudgments: item.documentType === 'Judgment' ? prev.underReviewJudgments - 1 : prev.underReviewJudgments,
-          underReviewNotices:   item.documentType === 'Notice'   ? prev.underReviewNotices - 1   : prev.underReviewNotices,
-          publishedLaws:        action === 'PUBLISHED' && item.documentType === 'Law'      ? prev.publishedLaws + 1      : prev.publishedLaws,
-          publishedJudgments:   action === 'PUBLISHED' && item.documentType === 'Judgment' ? prev.publishedJudgments + 1 : prev.publishedJudgments,
-          publishedNotices:     action === 'PUBLISHED' && item.documentType === 'Notice'   ? prev.publishedNotices + 1   : prev.publishedNotices,
-        } : prev);
-        // Declined doc returns to editor's My Drafts — invalidate so it shows up immediately
-        if (action === 'DRAFT') {
-          queryClient.invalidateQueries({ queryKey: ['editor', 'myDrafts'] });
-          queryClient.invalidateQueries({ queryKey: ['editor', 'myStats'] });
-        }
       }
       const toastMsg = action === 'PUBLISHED' ? `"${item.title}" published`
         : action === 'UNDER_REVIEW' ? `"${item.title}" submitted for review`
@@ -327,7 +310,7 @@ const AdminDashboard: React.FC = () => {
     try {
       const path = COLLECTION_API_PATH[deleteTarget.collection];
       await apiClient.delete(`/${path}/${deleteTarget.id}`);
-      invalidatePublic(deleteTarget.collection);
+      refreshAfterDocumentChange();
       queryClient.setQueryData<ReviewItem[]>(['admin', 'reviewQueue'], prev =>
         (prev ?? []).filter(r => r.id !== deleteTarget.id)
       );

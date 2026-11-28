@@ -22,7 +22,8 @@
     "admin_dashboard": "Admin Dashboard",
     "dashboard": "Dashboard",
     "ticker_latest": "Latest",
-    "logout": "Logout"
+    "logout": "Logout",
+    "logged_out": "You have signed out"
   },
   "hero": {
     "title": "South Sudan Law Reports",

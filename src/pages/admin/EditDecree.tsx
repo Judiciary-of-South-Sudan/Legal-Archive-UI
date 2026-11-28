@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { refreshAfterDocumentChange } from '@/lib/queryClient';
 import { useNavigate, useParams } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -132,6 +133,7 @@ const EditDecree: React.FC = () => {
       };
 
       await updateMutation.mutateAsync({ id, data: payload });
+      refreshAfterDocumentChange();
       navigate(`/decrees/${id}`);
     } catch {
       toast.error(t('decrees.save_error'));
