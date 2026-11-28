@@ -739,5 +739,15 @@
     "confirm_pwd": "Confirm New Password",
     "change_pwd_btn": "Change Password",
     "member_since": "Member since"
+  },
+  "pdf_viewer": {
+    "prev_page": "Previous page",
+    "next_page": "Next page",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "fit_width": "Fit to width",
+    "fullscreen": "Full screen",
+    "exit_fullscreen": "Exit full screen",
+    "load_error": "Failed to load document."
   }
 }

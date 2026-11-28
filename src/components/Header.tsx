@@ -16,7 +16,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { useQuery } from "@tanstack/react-query";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,6 +35,10 @@ import {
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  // Stay visible while the menu is open or something inside (e.g. search) has focus.
+  const [focusInside, setFocusInside] = useState(false);
+  const headerHidden = useHideOnScroll(headerRef, isMenuOpen || focusInside);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
   const { isAuthenticated, user, logout, isAdmin, isEditor } = useAuth();
   const { lowBandwidth, toggle: toggleBandwidth } = useBandwidth();
@@ -106,7 +111,16 @@ const Header = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card/95 shadow-sm backdrop-blur">
+    <header
+      ref={headerRef}
+      className={`sticky top-0 z-50 border-b border-border bg-card/95 shadow-sm backdrop-blur transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        headerHidden ? "-translate-y-full" : "translate-y-0"
+      }`}
+      onFocus={() => setFocusInside(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
+      }}
+    >
       <div className="flag-stripe-bar" />
 
       {tickerItems.length > 0 && (

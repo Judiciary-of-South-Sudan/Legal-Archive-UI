@@ -739,5 +739,15 @@
     "confirm_pwd": "تأكيد كلمة المرور الجديدة",
     "change_pwd_btn": "تغيير كلمة المرور",
     "member_since": "عضو منذ"
+  },
+  "pdf_viewer": {
+    "prev_page": "الصفحة السابقة",
+    "next_page": "الصفحة التالية",
+    "zoom_in": "تكبير",
+    "zoom_out": "تصغير",
+    "fit_width": "ملاءمة العرض",
+    "fullscreen": "ملء الشاشة",
+    "exit_fullscreen": "الخروج من ملء الشاشة",
+    "load_error": "تعذّر تحميل المستند."
   }
 }
