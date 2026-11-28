@@ -120,16 +120,16 @@ const Header = () => {
       )}
 
       <div className="container mx-auto px-4">
-        <div className="flex min-h-20 items-center justify-between gap-4">
-          <Link to="/" className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Scale className="h-6 w-6" />
+        <div className="flex min-h-20 items-center justify-between gap-2 sm:gap-4">
+          <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground sm:h-11 sm:w-11">
+              <Scale className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+              <p className="hidden whitespace-nowrap text-[10px] min-[380px]:block font-bold uppercase tracking-[0.04em] text-primary sm:text-[11px] sm:tracking-[0.18em]">
                 Republic of South Sudan
               </p>
-              <h1 className="truncate text-lg font-bold leading-tight text-foreground md:text-xl">
+              <h1 className="text-base font-bold leading-tight text-foreground sm:truncate sm:text-lg md:text-xl">
                 South Sudan Law Archive
               </h1>
               <p className="hidden text-xs text-muted-foreground sm:block">
@@ -211,19 +211,15 @@ const Header = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-1 md:hidden">
+          <div className="flex shrink-0 items-center gap-1 md:hidden">
             <Button variant="ghost" size="icon" onClick={toggleLanguage} aria-label="Toggle language">
               <Languages className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => setDark((d) => !d)} aria-label="Toggle dark mode">
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </Button>
-            <Button variant="ghost" size="icon" onClick={toggleBandwidth} aria-label="Toggle bandwidth mode">
-              {lowBandwidth ? <WifiOff className="h-4 w-4 text-amber-500" /> : <Wifi className="h-4 w-4" />}
-            </Button>
             {!isAuthenticated && (
-              <Button variant="outline" size="sm" className="h-9 px-3" asChild>
-                <Link to="/login">{t("header.login")}</Link>
+              <Button variant="ghost" size="icon" asChild>
+                <Link to="/login" aria-label={t("header.login")} title={t("header.login")}>
+                  <User className="h-4 w-4" />
+                </Link>
               </Button>
             )}
             {isAuthenticated && (isEditor() || isAdmin()) && <NotificationBell variant="mobile" />}
@@ -251,6 +247,25 @@ const Header = () => {
                 {item.name}
               </NavLink>
             ))}
+
+            {/* Display toggles — mobile only (desktop has them as header icons) */}
+            <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2 md:hidden">
+              <button
+                onClick={() => setDark((d) => !d)}
+                className="flex w-full items-center gap-2 rounded-md px-3 py-3 text-start text-sm font-semibold text-foreground hover:bg-secondary hover:text-primary"
+              >
+                {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                {dark ? t("header.light_mode") : t("header.dark_mode")}
+              </button>
+              <button
+                onClick={toggleBandwidth}
+                aria-pressed={lowBandwidth}
+                className="flex w-full items-center gap-2 rounded-md px-3 py-3 text-start text-sm font-semibold text-foreground hover:bg-secondary hover:text-primary"
+              >
+                {lowBandwidth ? <WifiOff className="h-4 w-4 text-amber-500" /> : <Wifi className="h-4 w-4" />}
+                {lowBandwidth ? t("header.low_bandwidth_on") : t("header.low_bandwidth_off")}
+              </button>
+            </div>
 
             {/* Auth links — mobile only */}
             <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2 md:hidden">
