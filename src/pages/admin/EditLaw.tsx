@@ -9,13 +9,17 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Upload, FileText } from 'lucide-react';
+import { Loader2, Upload } from 'lucide-react';
 import { useGetLawById, useUpdateLaw } from '@/hooks/useLaws';
 import { CitationSearch } from '@/components/CitationSearch';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse, CreateLawRequest, Law } from '@/types/api';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import PdfFileCard from '@/components/admin/PdfFileCard';
+import VerificationBadge from '@/components/admin/VerificationBadge';
+import { CategoryInput, DuplicateTitleWarning } from '@/components/admin/LawFormChecks';
+import { useLawCategories, useLawTitleMatches } from '@/lib/lawEditorChecks';
 
 interface EditLawForm {
   title: string;
@@ -53,6 +57,8 @@ const EditLaw: React.FC = () => {
   const [formData, setFormData] = useState<EditLawForm | null>(null);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const categories = useLawCategories();
+  const titleMatches = useLawTitleMatches(formData?.title ?? '', id);
 
   useEffect(() => {
     if (law) {
@@ -171,8 +177,9 @@ const EditLaw: React.FC = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container mx-auto px-4 py-8">
-        <div className="mb-6">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-bold">{t('admin.edit.law_title')}</h1>
+          <VerificationBadge status={law?.verificationStatus} />
         </div>
 
         <Card>
@@ -185,6 +192,7 @@ const EditLaw: React.FC = () => {
                 <div className="md:col-span-2">
                   <Label htmlFor="title">{t('admin.form.title_required')}</Label>
                   <Input id="title" name="title" value={formData.title} onChange={handleInputChange} required />
+                  <DuplicateTitleWarning matches={titleMatches} />
                 </div>
 
                 <div>
@@ -221,7 +229,9 @@ const EditLaw: React.FC = () => {
 
                 <div>
                   <Label htmlFor="category">{t('admin.form.category')}</Label>
-                  <Input id="category" name="category" value={formData.category} onChange={handleInputChange} />
+                  <CategoryInput value={formData.category} categories={categories}
+                    onChange={v => setFormData(prev => (prev ? { ...prev, category: v } : prev))}
+                    placeholder="Choose or type a category" />
                 </div>
 
                 <div>
@@ -342,15 +352,15 @@ const EditLaw: React.FC = () => {
                 </div>
 
                 <div className="md:col-span-2">
-                  <Label htmlFor="pdfFile">{t('admin.form.replace_pdf')}</Label>
+                  {law?.pdfUrl ? (
+                    <PdfFileCard source={law.pdfUrl} label="Current PDF" />
+                  ) : (
+                    <p className="text-sm text-muted-foreground mb-2">No PDF stored for this law yet.</p>
+                  )}
+                  <Label htmlFor="pdfFile" className="block mt-4">{t('admin.form.replace_pdf')}</Label>
                   <div className="mt-2">
                     <Input id="pdfFile" type="file" accept=".pdf" onChange={handleFileChange} className="cursor-pointer" />
-                    {pdfFile && (
-                      <div className="mt-2 flex items-center text-sm text-muted-foreground">
-                        <FileText className="h-4 w-4 mr-2" />
-                        {pdfFile.name} ({(pdfFile.size / 1024 / 1024).toFixed(2)} MB)
-                      </div>
-                    )}
+                    {pdfFile && <PdfFileCard source={pdfFile} label="New PDF (replaces the current one when you save)" />}
                   </div>
                 </div>
               </div>
