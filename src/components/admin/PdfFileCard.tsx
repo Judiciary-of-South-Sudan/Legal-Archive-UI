@@ -40,6 +40,7 @@ const PdfFileCard: React.FC<Props> = ({ source, label }) => {
           ) : (
             <Document
               file={file}
+              suspense={false}
               onLoadSuccess={({ numPages }) => setPages(numPages)}
               onLoadError={() => setFailed(true)}
               loading={
@@ -49,7 +50,7 @@ const PdfFileCard: React.FC<Props> = ({ source, label }) => {
               }
               error={null}
             >
-              <Page pageNumber={1} width={80} renderTextLayer={false} renderAnnotationLayer={false} />
+              <Page pageNumber={1} width={80} suspense={false} renderTextLayer={false} renderAnnotationLayer={false} />
             </Document>
           )}
         </div>
