@@ -14,7 +14,7 @@ import { BulkDownloadLink } from "@/components/BulkDownloadLink";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useGetLaws, useGetLawCategories, useGetLawTypes, useGetLawYears, useGetRecentLaws, useSearchLaws } from "@/hooks/useLaws";
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { LawFilterParams } from "@/types/api";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/contexts/AuthContext";
@@ -34,8 +34,10 @@ const Laws = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(0);
-  const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState<Omit<LawFilterParams, "page" | "size" | "sort">>({});
+  const [searchParams] = useSearchParams();
+  const initialType = searchParams.get("type") || undefined;
+  const [showFilters, setShowFilters] = useState(!!initialType);
+  const [filters, setFilters] = useState<Omit<LawFilterParams, "page" | "size" | "sort">>({ type: initialType });
   const size = 10;
 
   useEffect(() => {

@@ -6,6 +6,7 @@ import { ar as arLocale, enGB } from 'date-fns/locale';
 import { ArrowRight, CheckCircle2, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { editPath, viewPath, type AppNotification, type DeclineReason } from '@/lib/notifications';
+import { parseApiTimestamp } from '@/lib/dates';
 import { useMarkRead } from '@/hooks/useNotifications';
 
 /** Reason labels as small chips; shared by notifications and the draft-card banner. */
@@ -44,7 +45,7 @@ const NotificationItem: React.FC<Props> = ({ n, compact = false, onNavigate }) =
 
   let when = '';
   try {
-    when = formatDistanceToNow(new Date(n.createdAt), {
+    when = formatDistanceToNow(parseApiTimestamp(n.createdAt), {
       addSuffix: true,
       locale: i18n.language === 'ar' ? arLocale : enGB,
     });
