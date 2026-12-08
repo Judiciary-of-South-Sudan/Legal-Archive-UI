@@ -21,6 +21,7 @@ import {
   XCircle, ChevronRight, PenLine, Send, Trash2,
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
+import { pdfCoverage, totalDocuments } from '@/lib/dashboardCounts';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { parseApiTimestamp } from '@/lib/dates';
@@ -367,7 +368,9 @@ const AdminDashboard: React.FC = () => {
     );
   }
 
-  const totalDocs = (stats?.totalLaws ?? 0) + (stats?.totalJudgments ?? 0) + (stats?.totalLegalNotices ?? 0);
+  // All records regardless of verification status (the API's total* fields are published-only).
+  const totalDocs = totalDocuments(stats);
+  const { withPdf: totalWithPdf } = pdfCoverage(stats);
   const totalPublished = (stats?.publishedLaws ?? 0) + (stats?.publishedJudgments ?? 0) + (stats?.publishedNotices ?? 0);
   const totalWithoutPdf = (stats?.lawsWithoutPdf ?? 0) + (stats?.judgmentsWithoutPdf ?? 0) + (stats?.noticesWithoutPdf ?? 0);
 
@@ -511,10 +514,10 @@ const AdminDashboard: React.FC = () => {
                         <FileText className="h-3.5 w-3.5 text-blue-500" /> Have PDF
                       </span>
                       <span className="font-semibold">
-                        {totalDocs - totalWithoutPdf} / {totalDocs} <span className="text-muted-foreground font-normal">({pct(totalDocs - totalWithoutPdf, totalDocs)}%)</span>
+                        {totalWithPdf} / {totalDocs} <span className="text-muted-foreground font-normal">({pct(totalWithPdf, totalDocs)}%)</span>
                       </span>
                     </div>
-                    <Progress value={pct(totalDocs - totalWithoutPdf, totalDocs)} className="h-2" />
+                    <Progress value={pct(totalWithPdf, totalDocs)} className="h-2" />
                   </div>
                   {/* Missing PDFs breakdown */}
                   {totalWithoutPdf > 0 && (
