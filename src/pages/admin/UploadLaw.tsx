@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Upload, FileText } from 'lucide-react';
+import { Loader2, Upload } from 'lucide-react';
 import { useCreateLaw } from '@/hooks/useLaws';
 import { CitationSearch } from '@/components/CitationSearch';
 import { toast } from 'sonner';
@@ -17,6 +17,9 @@ import apiClient from '@/lib/apiClient';
 import { ApiResponse, Law } from '@/types/api';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '@/lib/apiClient';
+import PdfFileCard from '@/components/admin/PdfFileCard';
+import { CategoryInput, DuplicateTitleWarning } from '@/components/admin/LawFormChecks';
+import { useLawCategories, useLawTitleMatches } from '@/lib/lawEditorChecks';
 
 const AdminUploadLaw: React.FC = () => {
   const { t } = useTranslation();
@@ -49,8 +52,12 @@ const AdminUploadLaw: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [savingAction, setSavingAction] = useState<'DRAFT' | 'UNDER_REVIEW' | null>(null);
   const isUploading = savingAction !== null;
+  const categories = useLawCategories();
+  const titleMatches = useLawTitleMatches(formData.title);
+  const [duplicateConfirmed, setDuplicateConfirmed] = useState(false);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    if (e.target.name === 'title') setDuplicateConfirmed(false);
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -66,6 +73,10 @@ const AdminUploadLaw: React.FC = () => {
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
     if (!checkRequired([['Title', formData.title], ['Year', formData.year]])) return;
+    if (titleMatches.length > 0 && !duplicateConfirmed) {
+      toast.error('A law with this title already exists. Open it, change the title, or tick "This is a different law".');
+      return;
+    }
     // The DOM input is the source of truth: if it holds a file React state missed, use it.
     const file = pdfFile ?? fileInputRef.current?.files?.[0] ?? null;
     if (file && !pdfFile) setPdfFile(file);
@@ -130,6 +141,14 @@ const AdminUploadLaw: React.FC = () => {
                   <Label htmlFor="title">{t('admin.form.title_required')}</Label>
                   <Input id="title" name="title" value={formData.title} onChange={handleInputChange} required
                     placeholder="e.g., The Constitution of South Sudan, 2011" />
+                  <DuplicateTitleWarning matches={titleMatches} />
+                  {titleMatches.length > 0 && (
+                    <label className="mt-2 flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={duplicateConfirmed}
+                        onChange={e => setDuplicateConfirmed(e.target.checked)} />
+                      This is a different law; create a separate record
+                    </label>
+                  )}
                 </div>
 
                 <div>
@@ -166,8 +185,9 @@ const AdminUploadLaw: React.FC = () => {
 
                 <div>
                   <Label htmlFor="category">{t('admin.form.category')}</Label>
-                  <Input id="category" name="category" value={formData.category} onChange={handleInputChange}
-                    placeholder="e.g., Constitutional, Criminal" />
+                  <CategoryInput value={formData.category} categories={categories}
+                    onChange={v => setFormData(prev => ({ ...prev, category: v }))}
+                    placeholder="Choose or type a category" />
                 </div>
 
                 <div>
@@ -267,12 +287,7 @@ const AdminUploadLaw: React.FC = () => {
                   <Label htmlFor="pdfFile">{t('admin.form.pdf_document')}</Label>
                   <div className="mt-2">
                     <Input id="pdfFile" ref={fileInputRef} type="file" accept=".pdf" onChange={handleFileChange} className="cursor-pointer" />
-                    {pdfFile && (
-                      <div className="mt-2 flex items-center text-sm text-muted-foreground">
-                        <FileText className="h-4 w-4 mr-2" />
-                        {pdfFile.name} ({(pdfFile.size / 1024 / 1024).toFixed(2)} MB)
-                      </div>
-                    )}
+                    {pdfFile && <PdfFileCard source={pdfFile} label="Attached PDF" />}
                   </div>
                 </div>
               </div>
