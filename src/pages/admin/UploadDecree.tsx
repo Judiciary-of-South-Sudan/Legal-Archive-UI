@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -28,7 +28,7 @@ const UploadDecree: React.FC = () => {
     title: '',
     decreeType: 'APPOINTMENT',
     decreeDate: '',
-    year: new Date().getFullYear(),
+    year: '',
     issuedBy: 'H.E. the President of the Republic of South Sudan',
     subject: '',
     summary: '',
@@ -41,7 +41,9 @@ const UploadDecree: React.FC = () => {
   });
   const [personnel, setPersonnel] = useState<string[]>(['']);
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [savingAction, setSavingAction] = useState<'DRAFT' | 'UNDER_REVIEW' | null>(null);
+  const isUploading = savingAction !== null;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -62,12 +64,15 @@ const UploadDecree: React.FC = () => {
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
     if (!checkRequired([['Title', formData.title]])) return;
-    setIsUploading(true);
+    // The DOM input is the source of truth: if it holds a file React state missed, use it.
+    const file = pdfFile ?? fileInputRef.current?.files?.[0] ?? null;
+    if (file && !pdfFile) setPdfFile(file);
+    setSavingAction(status);
     try {
       let pdfUrl = '';
-      if (pdfFile) {
+      if (file) {
         const fd = new FormData();
-        fd.append('file', pdfFile);
+        fd.append('file', file);
         const uploadRes = await apiClient.post<ApiResponse<string>>('/files/upload', fd, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
@@ -107,7 +112,7 @@ const UploadDecree: React.FC = () => {
     } catch {
       toast.error(t('decrees.upload_error'));
     } finally {
-      setIsUploading(false);
+      setSavingAction(null);
     }
   };
 
@@ -233,22 +238,22 @@ const UploadDecree: React.FC = () => {
 
               <div className="space-y-1.5">
                 <Label htmlFor="pdfFile">{t('laws.pdf_file')}</Label>
-                <Input id="pdfFile" type="file" accept=".pdf" onChange={handleFileChange} />
+                <Input id="pdfFile" ref={fileInputRef} type="file" accept=".pdf" onChange={handleFileChange} />
                 {pdfFile && <p className="text-xs text-muted-foreground">{pdfFile.name}</p>}
               </div>
 
               <div className="flex gap-3 pt-2">
-                <Button type="button" disabled={isUploading || createDecreeMutation.isPending}
+                <Button type="button" variant="outline" disabled={isUploading}
                   onClick={() => handleSave('DRAFT')}>
-                  {(isUploading || createDecreeMutation.isPending) ? (
+                  {savingAction === 'DRAFT' ? (
                     <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('common.saving')}</>
                   ) : (
                     <><Upload className="h-4 w-4 mr-2" />Save as Draft</>
                   )}
                 </Button>
-                <Button type="button" variant="secondary" disabled={isUploading || createDecreeMutation.isPending}
+                <Button type="button" disabled={isUploading}
                   onClick={() => handleSave('UNDER_REVIEW')}>
-                  {(isUploading || createDecreeMutation.isPending) ? (
+                  {savingAction === 'UNDER_REVIEW' ? (
                     <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('common.saving')}</>
                   ) : (
                     <>Submit for Review</>

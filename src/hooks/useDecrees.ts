@@ -37,7 +37,7 @@ export const useCreateDecree = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: CreateDecreeRequest) => decreeService.createDecree(data),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: decreeKeys.lists() }); toast.success('Decree created'); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: decreeKeys.lists() }); },
     onError: (error: unknown) => { toast.error(getApiErrorMessage(error, 'Failed to create decree')); },
   });
 };

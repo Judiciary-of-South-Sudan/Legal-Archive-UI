@@ -81,7 +81,6 @@ export const useCreateJudgment = () => {
     mutationFn: (data: CreateJudgmentRequest) => judgmentService.createJudgment(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: judgmentKeys.lists() });
-      toast.success('Judgment created successfully');
     },
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error, 'Failed to create judgment'));

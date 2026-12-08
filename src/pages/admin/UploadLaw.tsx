@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -26,7 +26,7 @@ const AdminUploadLaw: React.FC = () => {
   const [formData, setFormData] = useState({
     title: '',
     type: 'Act',
-    year: new Date().getFullYear(),
+    year: '',
     enactmentDate: '',
     commencementDate: '',
     category: '',
@@ -42,10 +42,13 @@ const AdminUploadLaw: React.FC = () => {
     fullText: '',
     relatedLaws: [] as string[],
     amendments: '',
+    amendmentIds: [] as string[],
   });
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [savingAction, setSavingAction] = useState<'DRAFT' | 'UNDER_REVIEW' | null>(null);
+  const isUploading = savingAction !== null;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -63,7 +66,10 @@ const AdminUploadLaw: React.FC = () => {
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
     if (!checkRequired([['Title', formData.title], ['Year', formData.year]])) return;
-    setIsUploading(true);
+    // The DOM input is the source of truth: if it holds a file React state missed, use it.
+    const file = pdfFile ?? fileInputRef.current?.files?.[0] ?? null;
+    if (file && !pdfFile) setPdfFile(file);
+    setSavingAction(status);
 
     try {
       const lawData = {
@@ -71,6 +77,7 @@ const AdminUploadLaw: React.FC = () => {
         tags: formData.tags ? formData.tags.split(',').map(s => s.trim()).filter(Boolean) : undefined,
         relatedLaws: formData.relatedLaws.length ? formData.relatedLaws : undefined,
         amendments: formData.amendments ? formData.amendments.split(',').map(s => s.trim()).filter(Boolean) : undefined,
+        amendmentIds: formData.amendmentIds.length ? formData.amendmentIds : undefined,
         year: Number(formData.year),
         fullText: formData.fullText || undefined,
         publisher: formData.publisher || undefined,
@@ -87,9 +94,9 @@ const AdminUploadLaw: React.FC = () => {
         editPath: `/admin/edit-law/${createdLaw.id}`,
         doneTo: '/admin/dashboard',
         status,
-        uploadPdf: pdfFile ? () => {
+        uploadPdf: file ? () => {
           const fd = new FormData();
-          fd.append('file', pdfFile);
+          fd.append('file', file);
           return apiClient.post<ApiResponse<Law>>(`/upload/law/${createdLaw.id}`, fd, {
             headers: { 'Content-Type': 'multipart/form-data' },
           });
@@ -99,7 +106,7 @@ const AdminUploadLaw: React.FC = () => {
     } catch (error: unknown) {
       toast.error(getApiErrorMessage(error, 'Failed to upload law'));
     } finally {
-      setIsUploading(false);
+      setSavingAction(null);
     }
   };
 
@@ -241,15 +248,25 @@ const AdminUploadLaw: React.FC = () => {
                 </div>
 
                 <div>
-                  <Label htmlFor="amendments">{t('admin.form.amendments')}</Label>
+                  <Label>Amending Laws</Label>
+                  <CitationSearch
+                    type="law"
+                    value={formData.amendmentIds}
+                    onChange={ids => setFormData(prev => ({ ...prev, amendmentIds: ids }))}
+                    placeholder="Search for laws that amend this law…"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="amendments">Amendment Notes (legacy text)</Label>
                   <Input id="amendments" name="amendments" value={formData.amendments} onChange={handleInputChange}
-                    placeholder="e.g., Act No. 2 of 2015" />
+                    placeholder="e.g. Amended by Act No. 3, 2018" />
                 </div>
 
                 <div className="md:col-span-2">
                   <Label htmlFor="pdfFile">{t('admin.form.pdf_document')}</Label>
                   <div className="mt-2">
-                    <Input id="pdfFile" type="file" accept=".pdf" onChange={handleFileChange} className="cursor-pointer" />
+                    <Input id="pdfFile" ref={fileInputRef} type="file" accept=".pdf" onChange={handleFileChange} className="cursor-pointer" />
                     {pdfFile && (
                       <div className="mt-2 flex items-center text-sm text-muted-foreground">
                         <FileText className="h-4 w-4 mr-2" />
@@ -261,17 +278,17 @@ const AdminUploadLaw: React.FC = () => {
               </div>
 
               <div className="flex gap-4">
-                <Button type="button" disabled={isUploading}
+                <Button type="button" variant="outline" disabled={isUploading}
                   onClick={() => handleSave('DRAFT')}>
-                  {isUploading ? (
+                  {savingAction === 'DRAFT' ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('admin.form.uploading')}</>
                   ) : (
                     <><Upload className="mr-2 h-4 w-4" />Save as Draft</>
                   )}
                 </Button>
-                <Button type="button" variant="secondary" disabled={isUploading}
+                <Button type="button" disabled={isUploading}
                   onClick={() => handleSave('UNDER_REVIEW')}>
-                  {isUploading ? (
+                  {savingAction === 'UNDER_REVIEW' ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('admin.form.uploading')}</>
                   ) : (
                     <>Submit for Review</>

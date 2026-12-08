@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -45,7 +45,9 @@ const AdminUploadNotice: React.FC = () => {
   });
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [savingAction, setSavingAction] = useState<'DRAFT' | 'UNDER_REVIEW' | null>(null);
+  const isUploading = savingAction !== null;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -61,7 +63,10 @@ const AdminUploadNotice: React.FC = () => {
 
   const handleSave = async (status: 'DRAFT' | 'UNDER_REVIEW') => {
     if (!checkRequired([['Title', formData.title], ['Issuing authority', formData.issuingAuthority]])) return;
-    setIsUploading(true);
+    // The DOM input is the source of truth: if it holds a file React state missed, use it.
+    const file = pdfFile ?? fileInputRef.current?.files?.[0] ?? null;
+    if (file && !pdfFile) setPdfFile(file);
+    setSavingAction(status);
 
     try {
       const payload: CreateLegalNoticeRequest = {
@@ -95,14 +100,14 @@ const AdminUploadNotice: React.FC = () => {
         editPath: `/admin/edit-notice/${created.id}`,
         doneTo: '/admin/dashboard',
         status,
-        uploadPdf: pdfFile ? () => noticeService.uploadNoticePdf(created.id, pdfFile) : undefined,
+        uploadPdf: file ? () => noticeService.uploadNoticePdf(created.id, file) : undefined,
       });
       navigate(next);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       toast.error(error?.response?.data?.message || 'Failed to upload legal notice');
     } finally {
-      setIsUploading(false);
+      setSavingAction(null);
     }
   };
 
@@ -222,7 +227,7 @@ const AdminUploadNotice: React.FC = () => {
                 <div className="md:col-span-2">
                   <Label htmlFor="pdfFile">{t('admin.form.pdf_document')}</Label>
                   <div className="mt-2">
-                    <Input id="pdfFile" type="file" accept=".pdf" onChange={handleFileChange} className="cursor-pointer" />
+                    <Input id="pdfFile" ref={fileInputRef} type="file" accept=".pdf" onChange={handleFileChange} className="cursor-pointer" />
                     {pdfFile && (
                       <div className="mt-2 flex items-center text-sm text-muted-foreground">
                         <FileWarning className="h-4 w-4 mr-2" />
@@ -234,17 +239,17 @@ const AdminUploadNotice: React.FC = () => {
               </div>
 
               <div className="flex gap-4">
-                <Button type="button" disabled={isUploading}
+                <Button type="button" variant="outline" disabled={isUploading}
                   onClick={() => handleSave('DRAFT')}>
-                  {isUploading ? (
+                  {savingAction === 'DRAFT' ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('admin.form.uploading')}</>
                   ) : (
                     <><Upload className="mr-2 h-4 w-4" />Save as Draft</>
                   )}
                 </Button>
-                <Button type="button" variant="secondary" disabled={isUploading}
+                <Button type="button" disabled={isUploading}
                   onClick={() => handleSave('UNDER_REVIEW')}>
-                  {isUploading ? (
+                  {savingAction === 'UNDER_REVIEW' ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('admin.form.uploading')}</>
                   ) : (
                     <>Submit for Review</>

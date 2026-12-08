@@ -42,7 +42,6 @@ export const useCreateNotice = () => {
     mutationFn: (data: CreateLegalNoticeRequest) => noticeService.createNotice(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: noticeKeys.lists() });
-      toast.success('Legal notice created successfully');
     },
     onError: (err: unknown) => {
       const error = err as { response?: { data?: { message?: string } } };

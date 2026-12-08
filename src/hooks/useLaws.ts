@@ -72,7 +72,6 @@ export const useCreateLaw = () => {
     mutationFn: (data: CreateLawRequest) => lawService.createLaw(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: lawKeys.lists() });
-      toast.success('Law created successfully');
     },
     onError: (error: unknown) => {
       toast.error(getApiErrorMessage(error, 'Failed to create law'));
