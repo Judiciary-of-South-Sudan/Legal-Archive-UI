@@ -16,6 +16,9 @@ import { ApiResponse, CreateJudgmentRequest, Judgment } from '@/types/api';
 import { CitationSearch } from '@/components/CitationSearch';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/contexts/AuthContext';
+import ReviewEditNotice from '@/components/admin/ReviewEditNotice';
+import { editGuard } from '@/lib/reviewEditing';
 
 interface EditJudgmentForm {
   caseName: string;
@@ -47,6 +50,8 @@ const EditJudgment: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: judgment, isLoading } = useGetJudgmentById(id || '');
+  const { isAdmin } = useAuth();
+  const guard = editGuard(judgment?.verificationStatus, isAdmin());
   const updateMutation = useUpdateJudgment();
 
   const [formData, setFormData] = useState<EditJudgmentForm | null>(null);
@@ -94,6 +99,8 @@ const EditJudgment: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (guard.locked) return;
+    if (guard.confirm && !window.confirm(guard.confirm)) return;
     if (!id || !formData) return;
     setIsSaving(true);
 
@@ -169,6 +176,7 @@ const EditJudgment: React.FC = () => {
         <div className="mb-6">
           <h1 className="text-3xl font-bold">{t('admin.edit.judgment_title')}</h1>
         </div>
+        <ReviewEditNotice guard={guard} />
 
         <Card>
           <CardHeader>
@@ -349,7 +357,7 @@ const EditJudgment: React.FC = () => {
               </div>
 
               <div className="flex gap-4">
-                <Button type="submit" disabled={isSaving}>
+                <Button type="submit" disabled={isSaving || guard.locked}>
                   {isSaving ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('admin.form.saving')}</>
                   ) : (

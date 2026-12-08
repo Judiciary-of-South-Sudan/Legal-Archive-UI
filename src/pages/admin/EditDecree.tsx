@@ -15,6 +15,9 @@ import apiClient from '@/lib/apiClient';
 import { ApiResponse, CreateDecreeRequest } from '@/types/api';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/contexts/AuthContext';
+import ReviewEditNotice from '@/components/admin/ReviewEditNotice';
+import { editGuard } from '@/lib/reviewEditing';
 
 const DECREE_TYPES = ['APPOINTMENT', 'RELIEF', 'REDEPLOYMENT', 'ESTABLISHMENT', 'DISSOLUTION', 'RATIFICATION', 'OTHER'];
 const VERIFICATION_STATUSES = ['DRAFT', 'UNDER_REVIEW', 'PUBLISHED', 'REJECTED'];
@@ -44,6 +47,8 @@ const EditDecree: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: decree, isLoading } = useGetDecreeById(id || '');
+  const { isAdmin } = useAuth();
+  const guard = editGuard(decree?.verificationStatus, isAdmin());
   const updateMutation = useUpdateDecree();
 
   const [formData, setFormData] = useState<EditDecreeForm | null>(null);
@@ -97,6 +102,8 @@ const EditDecree: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (guard.locked) return;
+    if (guard.confirm && !window.confirm(guard.confirm)) return;
     if (!formData || !id) return;
     setIsSaving(true);
     try {
@@ -158,6 +165,7 @@ const EditDecree: React.FC = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container mx-auto px-4 py-8 max-w-3xl">
+        <ReviewEditNotice guard={guard} />
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -304,7 +312,7 @@ const EditDecree: React.FC = () => {
               </div>
 
               <div className="flex gap-3 pt-2">
-                <Button type="submit" disabled={isSaving || updateMutation.isPending}>
+                <Button type="submit" disabled={isSaving || updateMutation.isPending || guard.locked}>
                   {(isSaving || updateMutation.isPending) ? (
                     <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> {t('common.saving')}</>
                   ) : (

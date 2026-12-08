@@ -16,6 +16,9 @@ import apiClient from '@/lib/apiClient';
 import { ApiResponse, CreateLawRequest, Law } from '@/types/api';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/contexts/AuthContext';
+import ReviewEditNotice from '@/components/admin/ReviewEditNotice';
+import { editGuard } from '@/lib/reviewEditing';
 import PdfFileCard from '@/components/admin/PdfFileCard';
 import VerificationBadge from '@/components/admin/VerificationBadge';
 import { CategoryInput, DuplicateTitleWarning } from '@/components/admin/LawFormChecks';
@@ -52,6 +55,8 @@ const EditLaw: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: law, isLoading } = useGetLawById(id || '');
+  const { isAdmin } = useAuth();
+  const guard = editGuard(law?.verificationStatus, isAdmin());
   const updateMutation = useUpdateLaw();
 
   const [formData, setFormData] = useState<EditLawForm | null>(null);
@@ -102,6 +107,8 @@ const EditLaw: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (guard.locked) return;
+    if (guard.confirm && !window.confirm(guard.confirm)) return;
     if (!id || !formData) return;
     setIsSaving(true);
 
@@ -181,6 +188,7 @@ const EditLaw: React.FC = () => {
           <h1 className="text-3xl font-bold">{t('admin.edit.law_title')}</h1>
           <VerificationBadge status={law?.verificationStatus} />
         </div>
+        <ReviewEditNotice guard={guard} />
 
         <Card>
           <CardHeader>
@@ -366,7 +374,7 @@ const EditLaw: React.FC = () => {
               </div>
 
               <div className="flex gap-4">
-                <Button type="submit" disabled={isSaving}>
+                <Button type="submit" disabled={isSaving || guard.locked}>
                   {isSaving ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('admin.form.saving')}</>
                   ) : (
