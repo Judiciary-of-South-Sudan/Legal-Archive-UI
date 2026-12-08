@@ -197,7 +197,7 @@ const AdminUsers: React.FC = () => {
                               onValueChange={(val) => handleRoleChange(user.id, val)}
                               disabled={isPending}
                             >
-                              <SelectTrigger className="w-32 h-8">
+                              <SelectTrigger aria-label={`Role for ${user.fullName || user.username}`} className="w-32 h-8">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>

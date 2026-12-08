@@ -121,7 +121,7 @@ const Laws = () => {
                 <CardContent className="pt-4 pb-3">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <Select value={filters.type ?? "all"} onValueChange={v => setFilter("type", v === "all" ? undefined : v)}>
-                      <SelectTrigger><SelectValue placeholder={t("laws.all_types")} /></SelectTrigger>
+                      <SelectTrigger aria-label={t("laws.all_types")}><SelectValue placeholder={t("laws.all_types")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">{t("laws.all_types")}</SelectItem>
                         {(types ?? ["Act", "Constitution", "Regulation", "Statutory Instrument"]).map(tp => (
@@ -131,7 +131,7 @@ const Laws = () => {
                     </Select>
 
                     <Select value={filters.status ?? "all"} onValueChange={v => setFilter("status", v === "all" ? undefined : v)}>
-                      <SelectTrigger><SelectValue placeholder={t("laws.all_statuses")} /></SelectTrigger>
+                      <SelectTrigger aria-label={t("laws.all_statuses")}><SelectValue placeholder={t("laws.all_statuses")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">{t("laws.all_statuses")}</SelectItem>
                         {STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -142,7 +142,7 @@ const Laws = () => {
                       value={filters.year?.toString() ?? "all"}
                       onValueChange={v => setFilter("year", v === "all" ? undefined : parseInt(v))}
                     >
-                      <SelectTrigger><SelectValue placeholder={t("laws.all_years")} /></SelectTrigger>
+                      <SelectTrigger aria-label={t("laws.all_years")}><SelectValue placeholder={t("laws.all_years")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">{t("laws.all_years")}</SelectItem>
                         {(years ?? []).map(y => (
@@ -152,7 +152,7 @@ const Laws = () => {
                     </Select>
 
                     <Select value={filters.category ?? "all"} onValueChange={v => setFilter("category", v === "all" ? undefined : v)}>
-                      <SelectTrigger><SelectValue placeholder={t("laws.all_categories")} /></SelectTrigger>
+                      <SelectTrigger aria-label={t("laws.all_categories")}><SelectValue placeholder={t("laws.all_categories")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">{t("laws.all_categories")}</SelectItem>
                         {(categories ?? []).map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}

@@ -174,7 +174,7 @@ const EditDecree: React.FC = () => {
                 <div className="space-y-1.5">
                   <Label htmlFor="decreeType">{t('decrees.type')} *</Label>
                   <Select value={formData.decreeType} onValueChange={v => handleSelectChange('decreeType', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="decreeType"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {DECREE_TYPES.map(tp => <SelectItem key={tp} value={tp}>{tp}</SelectItem>)}
                     </SelectContent>
@@ -246,7 +246,7 @@ const EditDecree: React.FC = () => {
                 <div className="space-y-1.5">
                   <Label htmlFor="language">{t('decrees.language')}</Label>
                   <Select value={formData.language} onValueChange={v => handleSelectChange('language', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="language"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="English">English</SelectItem>
                       <SelectItem value="Arabic">Arabic</SelectItem>
@@ -256,7 +256,7 @@ const EditDecree: React.FC = () => {
                 <div className="space-y-1.5">
                   <Label htmlFor="verificationStatus">{t('common.status')}</Label>
                   <Select value={formData.verificationStatus} onValueChange={v => handleSelectChange('verificationStatus', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="verificationStatus"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {VERIFICATION_STATUSES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                     </SelectContent>

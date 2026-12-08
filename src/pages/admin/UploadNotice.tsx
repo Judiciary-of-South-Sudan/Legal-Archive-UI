@@ -140,7 +140,7 @@ const AdminUploadNotice: React.FC = () => {
                 <div>
                   <Label htmlFor="type">{t('admin.form.type_required')}</Label>
                   <Select value={formData.type} onValueChange={(v) => handleSelectChange('type', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="type"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Legal Notice">Legal Notice</SelectItem>
                       <SelectItem value="Gazette Notice">Gazette Notice</SelectItem>

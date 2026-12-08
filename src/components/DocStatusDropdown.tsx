@@ -43,7 +43,7 @@ const DocStatusDropdown = ({ id, collection, current, onChanged }: Props) => {
     <div className="flex items-center gap-1">
       {loading && <Loader2 className="h-3 w-3 animate-spin text-muted-foreground shrink-0" />}
       <Select value={value} onValueChange={onChange} disabled={loading}>
-        <SelectTrigger className={`h-6 text-xs px-2 w-32 font-medium rounded-full border ${triggerClass}`}>
+        <SelectTrigger aria-label="Review status" className={`h-6 text-xs px-2 w-32 font-medium rounded-full border ${triggerClass}`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

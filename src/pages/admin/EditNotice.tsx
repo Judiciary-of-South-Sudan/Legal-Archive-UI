@@ -181,7 +181,7 @@ const EditNotice: React.FC = () => {
                 <div>
                   <Label htmlFor="type">{t('admin.form.type_required')}</Label>
                   <Select value={formData.type} onValueChange={(v) => handleSelectChange('type', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="type"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Legal Notice">Legal Notice</SelectItem>
                       <SelectItem value="Gazette Notice">Gazette Notice</SelectItem>
@@ -239,7 +239,7 @@ const EditNotice: React.FC = () => {
                 <div>
                   <Label htmlFor="status">{t('admin.form.status')}</Label>
                   <Select value={formData.status} onValueChange={(v) => handleSelectChange('status', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="status"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Active">Active</SelectItem>
                       <SelectItem value="Repealed">Repealed</SelectItem>

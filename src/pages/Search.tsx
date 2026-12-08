@@ -186,8 +186,9 @@ const SearchPage = () => {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs text-muted-foreground">{t("search.sort")}</label>
+                <label htmlFor="search-sort" className="text-xs text-muted-foreground">{t("search.sort")}</label>
                 <select
+                  id="search-sort"
                   value={sort}
                   onChange={(e) => { setSort(e.target.value); resetPages(); }}
                   className="h-8 rounded-md border border-input bg-background px-2 text-sm focus:outline-none focus:ring-1 focus:ring-ring"

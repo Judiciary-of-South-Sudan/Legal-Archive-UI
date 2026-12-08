@@ -97,7 +97,7 @@ const SearchBar = ({ onSearch, placeholder, showAdvanced = true }: SearchBarProp
           {showFilters && (
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t">
               <Select onValueChange={(value) => addFilter("category", value)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("searchbar.category")}>
                   <SelectValue placeholder={t("searchbar.category")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -110,7 +110,7 @@ const SearchBar = ({ onSearch, placeholder, showAdvanced = true }: SearchBarProp
               </Select>
 
               <Select onValueChange={(value) => addFilter("year", value)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("searchbar.year")}>
                   <SelectValue placeholder={t("searchbar.year")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -123,7 +123,7 @@ const SearchBar = ({ onSearch, placeholder, showAdvanced = true }: SearchBarProp
               </Select>
 
               <Select onValueChange={(value) => addFilter("court", value)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("searchbar.court")}>
                   <SelectValue placeholder={t("searchbar.court")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -135,7 +135,7 @@ const SearchBar = ({ onSearch, placeholder, showAdvanced = true }: SearchBarProp
               </Select>
 
               <Select onValueChange={(value) => addFilter("type", value)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label={t("searchbar.document_type")}>
                   <SelectValue placeholder={t("searchbar.document_type")} />
                 </SelectTrigger>
                 <SelectContent>

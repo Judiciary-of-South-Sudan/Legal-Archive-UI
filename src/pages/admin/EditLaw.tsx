@@ -198,7 +198,7 @@ const EditLaw: React.FC = () => {
                 <div>
                   <Label htmlFor="type">{t('admin.form.type_required')}</Label>
                   <Select value={formData.type} onValueChange={v => handleSelectChange('type', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="type"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Constitution">Constitution</SelectItem>
                       <SelectItem value="Act">Act</SelectItem>
@@ -229,7 +229,7 @@ const EditLaw: React.FC = () => {
 
                 <div>
                   <Label htmlFor="category">{t('admin.form.category')}</Label>
-                  <CategoryInput value={formData.category} categories={categories}
+                  <CategoryInput id="category" value={formData.category} categories={categories}
                     onChange={v => setFormData(prev => (prev ? { ...prev, category: v } : prev))}
                     placeholder="Choose or type a category" />
                 </div>
@@ -237,7 +237,7 @@ const EditLaw: React.FC = () => {
                 <div>
                   <Label htmlFor="status">{t('admin.form.status')}</Label>
                   <Select value={formData.status} onValueChange={v => handleSelectChange('status', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="status"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Active">Active</SelectItem>
                       <SelectItem value="Repealed">Repealed</SelectItem>
@@ -291,7 +291,7 @@ const EditLaw: React.FC = () => {
                 <div>
                   <Label htmlFor="language">{t('admin.form.language')}</Label>
                   <Select value={formData.language} onValueChange={v => handleSelectChange('language', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="language"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="English">English</SelectItem>
                       <SelectItem value="Arabic">Arabic</SelectItem>
