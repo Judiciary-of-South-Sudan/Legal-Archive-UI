@@ -16,6 +16,7 @@ import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse, Law } from '@/types/api';
 import { useTranslation } from 'react-i18next';
+import SourceFields from '@/components/admin/SourceFields';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import PdfFileCard from '@/components/admin/PdfFileCard';
 import { CategoryInput, DuplicateTitleWarning } from '@/components/admin/LawFormChecks';
@@ -42,6 +43,8 @@ const AdminUploadLaw: React.FC = () => {
     summary: '',
     tags: '',
     language: 'English',
+    sourceUrl: '',
+    sourceProvenance: '',
     fullText: '',
     relatedLaws: [] as string[],
     amendments: '',
@@ -94,6 +97,8 @@ const AdminUploadLaw: React.FC = () => {
         publisher: formData.publisher || undefined,
         enactmentDate: formData.enactmentDate || undefined,
         commencementDate: formData.commencementDate || undefined,
+        sourceUrl: formData.sourceUrl || undefined,
+        sourceProvenance: formData.sourceProvenance || undefined,
         verificationStatus: status,
       };
 
@@ -282,6 +287,9 @@ const AdminUploadLaw: React.FC = () => {
                   <Input id="amendments" name="amendments" value={formData.amendments} onChange={handleInputChange}
                     placeholder="e.g. Amended by Act No. 3, 2018" />
                 </div>
+
+                <SourceFields sourceUrl={formData.sourceUrl} sourceProvenance={formData.sourceProvenance}
+                  onChange={handleInputChange} className="md:col-span-2" />
 
                 <div className="md:col-span-2">
                   <Label htmlFor="pdfFile">{t('admin.form.pdf_document')}</Label>

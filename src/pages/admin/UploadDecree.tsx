@@ -15,6 +15,7 @@ import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse } from '@/types/api';
 import { useTranslation } from 'react-i18next';
+import SourceFields from '@/components/admin/SourceFields';
 
 const DECREE_TYPES = ['APPOINTMENT', 'RELIEF', 'REDEPLOYMENT', 'ESTABLISHMENT', 'DISSOLUTION', 'RATIFICATION', 'OTHER'];
 
@@ -34,6 +35,8 @@ const UploadDecree: React.FC = () => {
     summary: '',
     tags: '',
     language: 'English',
+    sourceUrl: '',
+    sourceProvenance: '',
     fullText: '',
     gazetteVolume: '',
     gazetteIssue: '',
@@ -91,6 +94,8 @@ const UploadDecree: React.FC = () => {
         summary: formData.summary || undefined,
         tags: formData.tags ? formData.tags.split(',').map(s => s.trim()).filter(Boolean) : undefined,
         language: formData.language,
+        sourceUrl: formData.sourceUrl || undefined,
+        sourceProvenance: formData.sourceProvenance || undefined,
         fullText: formData.fullText || undefined,
         pdfUrl: pdfUrl || undefined,
         gazetteVolume: formData.gazetteVolume || undefined,
@@ -235,6 +240,9 @@ const UploadDecree: React.FC = () => {
                   <Input id="gazetteDate" name="gazetteDate" type="date" value={formData.gazetteDate} onChange={handleInputChange} />
                 </div>
               </div>
+
+              <SourceFields sourceUrl={formData.sourceUrl} sourceProvenance={formData.sourceProvenance}
+                onChange={handleInputChange} className="space-y-1.5" />
 
               <div className="space-y-1.5">
                 <Label htmlFor="pdfFile">{t('laws.pdf_file')}</Label>
