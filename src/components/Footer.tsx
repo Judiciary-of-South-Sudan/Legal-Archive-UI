@@ -1,4 +1,5 @@
 import { Scale, Mail, Phone, MapPin } from "lucide-react";
+import { siteContacts } from "@/lib/site";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -45,14 +46,18 @@ const Footer = () => {
                 <MapPin className="h-4 w-4 text-accent" />
                 <span>Juba, South Sudan</span>
               </div>
-              <div className="flex items-center space-x-2 text-sm">
-                <Phone className="h-4 w-4 text-accent" />
-                <span>+211 123 456 789</span>
-              </div>
-              <div className="flex items-center space-x-2 text-sm">
-                <Mail className="h-4 w-4 text-accent" />
-                <span>info@lawreports.ss</span>
-              </div>
+              {siteContacts.phone && (
+                <div className="flex items-center space-x-2 text-sm">
+                  <Phone className="h-4 w-4 text-accent" aria-hidden />
+                  <a href={`tel:${siteContacts.phone.replace(/\s+/g, '')}`} className="hover:underline">{siteContacts.phone}</a>
+                </div>
+              )}
+              {siteContacts.email && (
+                <div className="flex items-center space-x-2 text-sm">
+                  <Mail className="h-4 w-4 text-accent" aria-hidden />
+                  <a href={`mailto:${siteContacts.email}`} className="hover:underline">{siteContacts.email}</a>
+                </div>
+              )}
             </div>
           </div>
 

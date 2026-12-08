@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { SITE_NAME } from '@/lib/site';
 
 const Sitemap = () => {
   return (
@@ -10,7 +11,7 @@ const Sitemap = () => {
       <main className="max-w-4xl mx-auto px-4 py-12">
         <h1 className="text-3xl font-bold mb-6 text-blue-800">Sitemap</h1>
         <p className="mb-6">
-          Below is a structured list of all the main sections and pages available on the Juba Legal Archive platform.
+          Below is a structured list of all the main sections and pages available on the {SITE_NAME} platform.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
