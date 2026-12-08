@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, sep } from 'node:path';
 
 // Tracker #17: <Label htmlFor="x"> must point at an element with id="x", or screen
 // readers announce the control (often a Radix Select trigger) with no name.
-function tsxFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap(name => {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) return tsxFiles(p);
-    return p.endsWith('.tsx') ? [p] : [];
-  });
-}
+// Sources are read through Vite's raw glob, so the test needs no Node types.
+const sources = import.meta.glob('/src/**/*.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
 
 describe('form labels', () => {
+  it('finds the source files', () => {
+    expect(Object.keys(sources).length).toBeGreaterThan(20);
+  });
+
   it('every Label htmlFor has a matching id in the same file', () => {
     const missing: string[] = [];
-    for (const file of tsxFiles('src')) {
-      const src = readFileSync(file, 'utf8');
+    for (const [file, src] of Object.entries(sources)) {
       for (const [, id] of src.matchAll(/<Label[^>]*\bhtmlFor="([^"]+)"/g)) {
         if (!src.includes(`id="${id}"`)) missing.push(`${file}: ${id}`);
       }
@@ -26,9 +26,8 @@ describe('form labels', () => {
 
   it('every Select trigger has an id or an aria-label', () => {
     const unnamed: string[] = [];
-    for (const file of tsxFiles('src')) {
-      if (file.split(sep).join('/').endsWith('components/ui/select.tsx')) continue;
-      const src = readFileSync(file, 'utf8');
+    for (const [file, src] of Object.entries(sources)) {
+      if (file.endsWith('components/ui/select.tsx')) continue;
       for (const m of src.matchAll(/<SelectTrigger\b[^>]*>/g)) {
         if (!/\b(id|aria-label|aria-labelledby)=/.test(m[0])) unnamed.push(`${file}: ${m[0]}`);
       }
