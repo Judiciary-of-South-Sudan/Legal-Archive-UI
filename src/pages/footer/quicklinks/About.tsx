@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Scale, BookOpen, Users, Mail, Globe, Shield } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { SITE_NAME } from '@/lib/site';
 
 const About = () => {
   return (
@@ -18,7 +19,7 @@ const About = () => {
           <div className="flex justify-center">
             <Scale className="h-14 w-14 text-primary" />
           </div>
-          <h1 className="text-4xl font-bold text-foreground">South Sudan Law Reports</h1>
+          <h1 className="text-4xl font-bold text-foreground">{SITE_NAME}</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             An open-access digital repository of the Republic of South Sudan's legal corpus — court judgments,
             legislation, and official legal notices, freely available to all.
@@ -39,7 +40,7 @@ const About = () => {
           </CardHeader>
           <CardContent className="space-y-3 text-muted-foreground leading-relaxed">
             <p>
-              The South Sudan Law Reports portal exists to make South Sudan's legal system accessible, transparent, and
+              The {SITE_NAME} portal exists to make South Sudan's legal system accessible, transparent, and
               searchable. We believe that open access to the law is foundational to justice, civic participation, and
               the rule of law.
             </p>

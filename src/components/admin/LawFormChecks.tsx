@@ -7,14 +7,15 @@ import { verificationLabel } from '@/lib/documentLabels';
 
 /** Category field: free text with suggestions from the categories in use; snaps to a listed spelling on blur. */
 export const CategoryInput: React.FC<{
+  id: string;
   value: string;
   categories: string[];
   onChange: (value: string) => void;
   placeholder?: string;
-}> = ({ value, categories, onChange, placeholder }) => (
+}> = ({ id, value, categories, onChange, placeholder }) => (
   <>
     <Input
-      id="category"
+      id={id}
       name="category"
       list="law-category-options"
       autoComplete="off"

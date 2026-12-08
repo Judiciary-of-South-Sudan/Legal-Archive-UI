@@ -401,7 +401,7 @@ const BulkImport: React.FC = () => {
               <div>
                 <Label>{t('admin.bulk.doc_type_required')}</Label>
                 <Select value={form.documentType} onValueChange={v => field('documentType', v as 'LAW' | 'JUDGMENT' | 'NOTICE' | 'DECREE')}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={t('admin.bulk.doc_type_required')}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="LAW">Law</SelectItem>
                     <SelectItem value="JUDGMENT">Judgment</SelectItem>
@@ -413,7 +413,7 @@ const BulkImport: React.FC = () => {
               <div>
                 <Label>{t('admin.bulk.status_field')}</Label>
                 <Select value={form.status} onValueChange={v => field('status', v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={t('admin.bulk.status_field')}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="DRAFT">Draft</SelectItem>
                     <SelectItem value="UNDER_REVIEW">Under Review</SelectItem>
@@ -454,7 +454,7 @@ const BulkImport: React.FC = () => {
               <div>
                 <Label>{t('admin.bulk.language_field')}</Label>
                 <Select value={form.language} onValueChange={v => field('language', v)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={t('admin.bulk.language_field')}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="English">English</SelectItem>
                     <SelectItem value="Arabic">Arabic</SelectItem>
@@ -478,7 +478,7 @@ const BulkImport: React.FC = () => {
                   <div>
                     <Label>{t('admin.bulk.law_type')}</Label>
                     <Select value={form.lawType} onValueChange={v => field('lawType', v)}>
-                      <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                      <SelectTrigger aria-label={t('admin.bulk.law_type')}><SelectValue placeholder="Select type" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Constitution">Constitution</SelectItem>
                         <SelectItem value="Act">Act</SelectItem>
@@ -536,7 +536,7 @@ const BulkImport: React.FC = () => {
                   <div>
                     <Label>{t('admin.bulk.court_level')}</Label>
                     <Select value={form.courtLevel} onValueChange={v => field('courtLevel', v)}>
-                      <SelectTrigger><SelectValue placeholder="Select level" /></SelectTrigger>
+                      <SelectTrigger aria-label={t('admin.bulk.court_level')}><SelectValue placeholder="Select level" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Supreme Court">Supreme Court</SelectItem>
                         <SelectItem value="Court of Appeal">Court of Appeal</SelectItem>
@@ -555,7 +555,7 @@ const BulkImport: React.FC = () => {
                   <div>
                     <Label>{t('admin.bulk.verdict')}</Label>
                     <Select value={form.verdict} onValueChange={v => field('verdict', v)}>
-                      <SelectTrigger><SelectValue placeholder="Select verdict" /></SelectTrigger>
+                      <SelectTrigger aria-label={t('admin.bulk.verdict')}><SelectValue placeholder="Select verdict" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Allowed">Allowed</SelectItem>
                         <SelectItem value="Dismissed">Dismissed</SelectItem>
@@ -589,7 +589,7 @@ const BulkImport: React.FC = () => {
                   <div>
                     <Label>{t('admin.bulk.notice_type')}</Label>
                     <Select value={form.noticeType} onValueChange={v => field('noticeType', v)}>
-                      <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                      <SelectTrigger aria-label={t('admin.bulk.notice_type')}><SelectValue placeholder="Select type" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Government Notice">Government Notice</SelectItem>
                         <SelectItem value="Legal Notice">Legal Notice</SelectItem>
@@ -645,7 +645,7 @@ const BulkImport: React.FC = () => {
                   <div>
                     <Label>{t('admin.bulk.decree_type')}</Label>
                     <Select value={form.decreeType} onValueChange={v => field('decreeType', v)}>
-                      <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                      <SelectTrigger aria-label={t('admin.bulk.decree_type')}><SelectValue placeholder="Select type" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="APPOINTMENT">Appointment</SelectItem>
                         <SelectItem value="RELIEF">Relief</SelectItem>

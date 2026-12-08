@@ -16,6 +16,7 @@ import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse, CreateJudgmentRequest, Judgment } from '@/types/api';
 import { useTranslation } from 'react-i18next';
+import SourceFields from '@/components/admin/SourceFields';
 
 const AdminUploadJudgment: React.FC = () => {
   const { t } = useTranslation();
@@ -42,6 +43,8 @@ const AdminUploadJudgment: React.FC = () => {
     citedCases: [] as string[],
     jurisdiction: 'South Sudan',
     language: 'English',
+    sourceUrl: '',
+    sourceProvenance: '',
   });
 
   const [pdfFile, setPdfFile] = useState<File | null>(null);
@@ -89,6 +92,8 @@ const AdminUploadJudgment: React.FC = () => {
         citedCases: formData.citedCases.length ? formData.citedCases : undefined,
         jurisdiction: formData.jurisdiction,
         language: formData.language,
+        sourceUrl: formData.sourceUrl || undefined,
+        sourceProvenance: formData.sourceProvenance || undefined,
         verificationStatus: status,
       };
 
@@ -151,7 +156,7 @@ const AdminUploadJudgment: React.FC = () => {
                 <div>
                   <Label htmlFor="courtLevel">{t('admin.form.court_level')}</Label>
                   <Select value={formData.courtLevel} onValueChange={(v) => handleSelectChange('courtLevel', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="courtLevel"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Supreme Court">Supreme Court</SelectItem>
                       <SelectItem value="Court of Appeal">Court of Appeal</SelectItem>
@@ -226,6 +231,9 @@ const AdminUploadJudgment: React.FC = () => {
                     onChange={ids => setFormData(prev => ({ ...prev, citedCases: ids }))}
                   />
                 </div>
+
+                <SourceFields sourceUrl={formData.sourceUrl} sourceProvenance={formData.sourceProvenance}
+                  onChange={handleInputChange} className="md:col-span-2" />
 
                 <div className="md:col-span-2">
                   <Label htmlFor="pdfFile">{t('admin.form.pdf_document')}</Label>

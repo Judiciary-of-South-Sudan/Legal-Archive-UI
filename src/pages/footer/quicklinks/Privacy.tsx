@@ -1,6 +1,7 @@
 import React from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { SITE_NAME } from '@/lib/site';
 
 const Privacy = () => {
   return (
@@ -9,7 +10,7 @@ const Privacy = () => {
       <main className="max-w-4xl mx-auto px-4 py-12">
         <h1 className="text-3xl font-bold mb-6 text-blue-800">Privacy Policy</h1>
         <p className="mb-4">
-          At Juba Legal Archive, we value your privacy. This Privacy Policy outlines how we collect,
+          At {SITE_NAME}, we value your privacy. This Privacy Policy outlines how we collect,
           use, and protect your personal information when you access our website.
         </p>
 

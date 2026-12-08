@@ -1,6 +1,7 @@
 import React from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { SITE_NAME } from '@/lib/site';
 
 const Terms = () => {
   return (
@@ -10,7 +11,7 @@ const Terms = () => {
         <h1 className="text-3xl font-bold mb-6 text-blue-800">Terms of Use</h1>
 
         <p className="mb-4">
-          These Terms of Use govern your access to and use of the Juba Legal Archive website. By using
+          These Terms of Use govern your access to and use of the {SITE_NAME} website. By using
           this website, you agree to comply with and be bound by these terms.
         </p>
 

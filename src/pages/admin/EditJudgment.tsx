@@ -16,6 +16,9 @@ import { ApiResponse, CreateJudgmentRequest, Judgment } from '@/types/api';
 import { CitationSearch } from '@/components/CitationSearch';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/contexts/AuthContext';
+import ReviewEditNotice from '@/components/admin/ReviewEditNotice';
+import { editGuard } from '@/lib/reviewEditing';
 
 interface EditJudgmentForm {
   caseName: string;
@@ -47,6 +50,8 @@ const EditJudgment: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: judgment, isLoading } = useGetJudgmentById(id || '');
+  const { isAdmin } = useAuth();
+  const guard = editGuard(judgment?.verificationStatus, isAdmin());
   const updateMutation = useUpdateJudgment();
 
   const [formData, setFormData] = useState<EditJudgmentForm | null>(null);
@@ -94,6 +99,8 @@ const EditJudgment: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (guard.locked) return;
+    if (guard.confirm && !window.confirm(guard.confirm)) return;
     if (!id || !formData) return;
     setIsSaving(true);
 
@@ -169,6 +176,7 @@ const EditJudgment: React.FC = () => {
         <div className="mb-6">
           <h1 className="text-3xl font-bold">{t('admin.edit.judgment_title')}</h1>
         </div>
+        <ReviewEditNotice guard={guard} />
 
         <Card>
           <CardHeader>
@@ -195,7 +203,7 @@ const EditJudgment: React.FC = () => {
                 <div>
                   <Label htmlFor="courtLevel">{t('admin.form.court_level')}</Label>
                   <Select value={formData.courtLevel} onValueChange={v => handleSelectChange('courtLevel', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="courtLevel"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Supreme Court">Supreme Court</SelectItem>
                       <SelectItem value="Court of Appeal">Court of Appeal</SelectItem>
@@ -223,7 +231,7 @@ const EditJudgment: React.FC = () => {
                 <div>
                   <Label htmlFor="caseType">{t('admin.form.case_type')}</Label>
                   <Select value={formData.caseType} onValueChange={v => handleSelectChange('caseType', v)}>
-                    <SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger>
+                    <SelectTrigger id="caseType"><SelectValue placeholder="Select type" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Civil">Civil</SelectItem>
                       <SelectItem value="Criminal">Criminal</SelectItem>
@@ -237,7 +245,7 @@ const EditJudgment: React.FC = () => {
                 <div>
                   <Label htmlFor="verdict">{t('admin.form.verdict')}</Label>
                   <Select value={formData.verdict} onValueChange={v => handleSelectChange('verdict', v)}>
-                    <SelectTrigger><SelectValue placeholder="Select verdict" /></SelectTrigger>
+                    <SelectTrigger id="verdict"><SelectValue placeholder="Select verdict" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Allowed">Allowed</SelectItem>
                       <SelectItem value="Dismissed">Dismissed</SelectItem>
@@ -251,7 +259,7 @@ const EditJudgment: React.FC = () => {
                 <div>
                   <Label htmlFor="status">{t('admin.form.status')}</Label>
                   <Select value={formData.status} onValueChange={v => handleSelectChange('status', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="status"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Final">Final</SelectItem>
                       <SelectItem value="Under Appeal">Under Appeal</SelectItem>
@@ -263,7 +271,7 @@ const EditJudgment: React.FC = () => {
                 <div>
                   <Label htmlFor="language">{t('admin.form.language')}</Label>
                   <Select value={formData.language} onValueChange={v => handleSelectChange('language', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="language"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="English">English</SelectItem>
                       <SelectItem value="Arabic">Arabic</SelectItem>
@@ -349,7 +357,7 @@ const EditJudgment: React.FC = () => {
               </div>
 
               <div className="flex gap-4">
-                <Button type="submit" disabled={isSaving}>
+                <Button type="submit" disabled={isSaving || guard.locked}>
                   {isSaving ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t('admin.form.saving')}</>
                   ) : (

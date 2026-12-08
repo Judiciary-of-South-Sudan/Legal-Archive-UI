@@ -187,7 +187,7 @@ const PdfViewer: React.FC<Props> = ({ url, fullHeight = false, showThumbnails = 
             className={`flex w-full flex-col items-center gap-1 rounded-md px-2 py-1.5 transition-all ${
               pageNumber === n ? 'bg-primary/10 ring-1 ring-primary/40' : 'hover:bg-muted'
             }`}>
-            <Thumbnail pageNumber={n} width={112} />
+            <Thumbnail pageNumber={n} width={112} suspense={false} />
             <span className="text-[11px] tabular-nums text-muted-foreground">{n}</span>
           </button>
         );
@@ -208,7 +208,7 @@ const PdfViewer: React.FC<Props> = ({ url, fullHeight = false, showThumbnails = 
           <div key={n} ref={el => { pageRefs.current[n] = el; }} className="flex w-max min-w-full justify-center px-2"
             style={{ scrollMarginTop: scrollMargin }}>
             {inWindow
-              ? <Page pageNumber={n} width={pageWidth} renderTextLayer renderAnnotationLayer className={pageShadow} />
+              ? <Page pageNumber={n} width={pageWidth} suspense={false} renderTextLayer renderAnnotationLayer className={pageShadow} />
               : <div style={{ width: pageWidth, height: Math.floor(pageWidth * 1.414) }} className={`bg-white ${pageShadow}`} />
             }
           </div>
@@ -227,8 +227,10 @@ const PdfViewer: React.FC<Props> = ({ url, fullHeight = false, showThumbnails = 
   return (
     <div ref={rootRef} className={rootClass}>
       {toolbar}
+      {/* suspense={false}: a broken PDF shows the error message instead of crashing the page. */}
       <Document
         file={url}
+        suspense={false}
         onLoadSuccess={({ numPages: n }) => { setNumPages(n); setPageNumber(1); }}
         loading={<div className="flex w-full items-center justify-center py-24"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}
         error={<div className="flex w-full items-center justify-center py-24 text-sm text-destructive">{t('pdf_viewer.load_error')}</div>}

@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, Scale, CheckCircle } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
 import { useTranslation } from 'react-i18next';
+import { SITE_NAME } from '@/lib/site';
 
 const ForgotPassword: React.FC = () => {
   const { t } = useTranslation();
@@ -38,7 +39,7 @@ const ForgotPassword: React.FC = () => {
             <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <Scale className="h-5 w-5" />
             </div>
-            <span className="font-bold text-foreground">South Sudan Law Archive</span>
+            <span className="font-bold text-foreground">{SITE_NAME}</span>
           </Link>
         </div>
 

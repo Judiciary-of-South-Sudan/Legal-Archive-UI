@@ -16,6 +16,7 @@ import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import { noticeService } from '@/services/noticeService';
 import { CreateLegalNoticeRequest, LegalNotice } from '@/types/api';
 import { useTranslation } from 'react-i18next';
+import SourceFields from '@/components/admin/SourceFields';
 
 const AdminUploadNotice: React.FC = () => {
   const { t } = useTranslation();
@@ -41,6 +42,8 @@ const AdminUploadNotice: React.FC = () => {
     amendsLaws: [] as string[],
     jurisdiction: 'South Sudan',
     language: 'English',
+    sourceUrl: '',
+    sourceProvenance: '',
     status: 'Active',
   });
 
@@ -88,6 +91,8 @@ const AdminUploadNotice: React.FC = () => {
         amendsLaws: formData.amendsLaws.length ? formData.amendsLaws : undefined,
         jurisdiction: formData.jurisdiction,
         language: formData.language,
+        sourceUrl: formData.sourceUrl || undefined,
+        sourceProvenance: formData.sourceProvenance || undefined,
         status: formData.status || undefined,
         verificationStatus: status,
       };
@@ -140,7 +145,7 @@ const AdminUploadNotice: React.FC = () => {
                 <div>
                   <Label htmlFor="type">{t('admin.form.type_required')}</Label>
                   <Select value={formData.type} onValueChange={(v) => handleSelectChange('type', v)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="type"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Legal Notice">Legal Notice</SelectItem>
                       <SelectItem value="Gazette Notice">Gazette Notice</SelectItem>
@@ -223,6 +228,9 @@ const AdminUploadNotice: React.FC = () => {
                     placeholder="Search for laws amended by this notice…"
                   />
                 </div>
+
+                <SourceFields sourceUrl={formData.sourceUrl} sourceProvenance={formData.sourceProvenance}
+                  onChange={handleInputChange} className="md:col-span-2" />
 
                 <div className="md:col-span-2">
                   <Label htmlFor="pdfFile">{t('admin.form.pdf_document')}</Label>

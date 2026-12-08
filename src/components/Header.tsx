@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { SearchSuggestField } from "@/components/SearchSuggestField";
 import NotificationBell from "@/components/NotificationBell";
 import apiClient from "@/lib/apiClient";
+import { SITE_NAME } from '@/lib/site';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -144,7 +145,7 @@ const Header = () => {
                 Republic of South Sudan
               </p>
               <h1 className="text-base font-bold leading-tight text-foreground sm:truncate sm:text-lg md:text-xl">
-                South Sudan Law Archive
+                {SITE_NAME}
               </h1>
               <p className="hidden text-xs text-muted-foreground sm:block">
                 Laws, judgments, notices and public legal records

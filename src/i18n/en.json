@@ -10,7 +10,7 @@
     "decrees": "Republican Decrees"
   },
   "header": {
-    "title": "South Sudan Law Reports",
+    "title": "South Sudan Legal Archive",
     "subtitle": "Official Legal Portal",
     "search_placeholder": "Search laws, cases, judgments...",
     "search": "Search",
@@ -30,7 +30,7 @@
     "low_bandwidth_off": "Low bandwidth: off"
   },
   "hero": {
-    "title": "South Sudan Law Reports",
+    "title": "South Sudan Legal Archive",
     "subtitle": "Your comprehensive digital gateway to South Sudan's legal system. Access judgments, laws, legal notices, and judicial resources.",
     "search_placeholder": "Search laws, judgments, legal notices...",
     "search_btn": "Search",
@@ -46,7 +46,7 @@
     "quick_directory_desc": "Courts, judges, and contact information",
     "national_repository": "National Legal Repository",
     "public_access": "Searchable public access to legal records",
-    "main_title": "South Sudan Law Archive",
+    "main_title": "South Sudan Legal Archive",
     "main_desc": "A professional research gateway for laws, judgments, legal notices, peace agreements and official public legal documents.",
     "quick_searches": "Quick searches:",
     "open_section": "Open section",

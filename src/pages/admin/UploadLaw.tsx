@@ -16,6 +16,7 @@ import { checkRequired, finishDocumentSave } from '@/lib/documentSave';
 import apiClient from '@/lib/apiClient';
 import { ApiResponse, Law } from '@/types/api';
 import { useTranslation } from 'react-i18next';
+import SourceFields from '@/components/admin/SourceFields';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import PdfFileCard from '@/components/admin/PdfFileCard';
 import { CategoryInput, DuplicateTitleWarning } from '@/components/admin/LawFormChecks';
@@ -42,6 +43,8 @@ const AdminUploadLaw: React.FC = () => {
     summary: '',
     tags: '',
     language: 'English',
+    sourceUrl: '',
+    sourceProvenance: '',
     fullText: '',
     relatedLaws: [] as string[],
     amendments: '',
@@ -94,6 +97,8 @@ const AdminUploadLaw: React.FC = () => {
         publisher: formData.publisher || undefined,
         enactmentDate: formData.enactmentDate || undefined,
         commencementDate: formData.commencementDate || undefined,
+        sourceUrl: formData.sourceUrl || undefined,
+        sourceProvenance: formData.sourceProvenance || undefined,
         verificationStatus: status,
       };
 
@@ -154,7 +159,7 @@ const AdminUploadLaw: React.FC = () => {
                 <div>
                   <Label htmlFor="type">{t('admin.form.type_required')}</Label>
                   <Select value={formData.type} onValueChange={(val) => handleSelectChange('type', val)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="type"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Constitution">Constitution</SelectItem>
                       <SelectItem value="Act">Act</SelectItem>
@@ -185,7 +190,7 @@ const AdminUploadLaw: React.FC = () => {
 
                 <div>
                   <Label htmlFor="category">{t('admin.form.category')}</Label>
-                  <CategoryInput value={formData.category} categories={categories}
+                  <CategoryInput id="category" value={formData.category} categories={categories}
                     onChange={v => setFormData(prev => ({ ...prev, category: v }))}
                     placeholder="Choose or type a category" />
                 </div>
@@ -220,7 +225,7 @@ const AdminUploadLaw: React.FC = () => {
                 <div>
                   <Label htmlFor="status">{t('admin.form.status')}</Label>
                   <Select value={formData.status} onValueChange={(val) => handleSelectChange('status', val)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="status"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Active">Active</SelectItem>
                       <SelectItem value="Repealed">Repealed</SelectItem>
@@ -233,7 +238,7 @@ const AdminUploadLaw: React.FC = () => {
                 <div>
                   <Label htmlFor="language">{t('admin.form.language')}</Label>
                   <Select value={formData.language} onValueChange={(val) => handleSelectChange('language', val)}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="language"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="English">English</SelectItem>
                       <SelectItem value="Arabic">Arabic</SelectItem>
@@ -282,6 +287,9 @@ const AdminUploadLaw: React.FC = () => {
                   <Input id="amendments" name="amendments" value={formData.amendments} onChange={handleInputChange}
                     placeholder="e.g. Amended by Act No. 3, 2018" />
                 </div>
+
+                <SourceFields sourceUrl={formData.sourceUrl} sourceProvenance={formData.sourceProvenance}
+                  onChange={handleInputChange} className="md:col-span-2" />
 
                 <div className="md:col-span-2">
                   <Label htmlFor="pdfFile">{t('admin.form.pdf_document')}</Label>
