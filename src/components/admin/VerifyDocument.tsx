@@ -15,6 +15,7 @@ import { CompletenessBadge, MissingFieldsNote, COMPLETENESS_HELP } from '@/compo
 import { useAuth } from '@/contexts/AuthContext';
 import DeclineReasonsForm from '@/components/admin/DeclineReasonsForm';
 import type { DeclineReason } from '@/lib/notifications';
+import { parseApiTimestamp } from '@/lib/dates';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -77,7 +78,7 @@ const STATUS_CFG: Record<string, { label: string; cls: string }> = {
 const fmtDate = (iso: string) => {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString('en-GB', {
+    return parseApiTimestamp(iso).toLocaleString('en-GB', {
       day: 'numeric', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit',
     });

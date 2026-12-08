@@ -50,7 +50,7 @@ const Hero = () => {
       icon: <Landmark className="h-5 w-5" />,
       title: t("hero.entrance_agreements_title"),
       description: t("hero.entrance_agreements_desc"),
-      href: "/search?q=peace%20agreement",
+      href: "/laws?type=Agreement",
     },
     {
       icon: <ScrollText className="h-5 w-5" />,

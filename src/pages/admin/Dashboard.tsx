@@ -23,6 +23,7 @@ import {
 import apiClient from '@/lib/apiClient';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { parseApiTimestamp } from '@/lib/dates';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   LineChart, Line,
@@ -116,7 +117,7 @@ const TYPE_CLS: Record<string, string> = {
 const fmtDate = (iso: string) => {
   if (!iso) return '—';
   try {
-    return new Date(iso).toLocaleString('en-GB', {
+    return parseApiTimestamp(iso).toLocaleString('en-GB', {
       day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
     });
   } catch { return iso; }

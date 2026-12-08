@@ -28,6 +28,7 @@ import apiClient from '@/lib/apiClient';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
+import { parseApiTimestamp } from '@/lib/dates';
 
 interface UserRecord {
   id: string;
@@ -215,7 +216,7 @@ const AdminUsers: React.FC = () => {
                           </td>
                           <td className="py-3 pr-4 text-muted-foreground">
                             {user.createdAt
-                              ? format(new Date(user.createdAt), 'dd MMM yyyy')
+                              ? format(parseApiTimestamp(user.createdAt), 'dd MMM yyyy')
                               : '—'}
                           </td>
                           <td className="py-3 text-end">
